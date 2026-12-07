@@ -1,0 +1,2496 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ProposalForge AI — Executive PPT Automation Studio</title>
+
+  <!-- 100% Offline Local Libraries (Zero External Requests) -->
+  <link rel="stylesheet" href="./lib/tailwind-offline.css" />
+  <script src="./lib/lucide-offline.js"></script>
+  <script src="./lib/chart-offline.js"></script>
+  <script src="./lib/xlsx-offline.js"></script>
+  <script src="./lib/pptxgen-offline.js"></script>
+
+  <style>
+    body { font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; }
+    h1, h2, h3, .font-display { font-family: 'Plus Jakarta Sans', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif; }
+
+    /* Custom Scrollbars */
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+
+    /* 16:9 Slide Canvas Container */
+    .slide-aspect {
+      aspect-ratio: 16 / 9;
+      width: 100%;
+      position: relative;
+      overflow: hidden;
+    }
+
+    /* Subtle pulse for AI edits */
+    @keyframes aiPulse {
+      0% { box-shadow: 0 0 0 0 rgba(37, 99, 235, 0.55); }
+      70% { box-shadow: 0 0 0 12px rgba(37, 99, 235, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(37, 99, 235, 0); }
+    }
+    .ai-updated {
+      animation: aiPulse 1.1s ease-out;
+    }
+
+    [contenteditable="true"]:focus {
+      outline: 2px dashed #3b82f6;
+      outline-offset: 2px;
+      border-radius: 4px;
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-900 min-h-screen flex flex-col selection:bg-blue-100 selection:text-blue-900">
+
+  <!-- ========================================================= -->
+  <!-- TOP NAVIGATION BAR + GAMIFICATION HUD                     -->
+  <!-- ========================================================= -->
+  <header class="sticky top-0 z-40 bg-white/95 backdrop-blur border-b border-slate-200 shadow-sm">
+    <div class="max-w-[1680px] mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
+
+      <!-- Brand & Active Pursuit Pill -->
+      <div class="flex items-center gap-3 min-w-0">
+        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-blue-600 to-indigo-700 flex items-center justify-center text-white shadow-md shrink-0">
+          <i data-lucide="sparkles" class="w-5 h-5"></i>
+        </div>
+        <div class="leading-tight truncate">
+          <div class="font-display font-extrabold text-base sm:text-lg tracking-tight text-slate-900 flex items-center gap-2">
+            ProposalForge <span class="text-blue-600">AI</span>
+            <span class="hidden md:inline-flex items-center gap-1 text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200"><i data-lucide="wifi-off" class="w-3 h-3"></i><span>100% Offline</span></span>
+          </div>
+          <div id="activePursuitPill" class="text-xs text-slate-500 truncate">
+            Select a pursuit to begin
+          </div>
+        </div>
+      </div>
+
+      <!-- Gamification HUD (Center) -->
+      <div class="hidden lg:flex items-center gap-4 bg-slate-50 border border-slate-200 rounded-2xl px-4 py-1.5">
+        <!-- Deal Readiness -->
+        <div class="flex items-center gap-2.5">
+          <div class="relative w-9 h-9 flex items-center justify-center">
+            <svg class="w-9 h-9 -rotate-90" viewBox="0 0 36 36">
+              <path class="text-slate-200" stroke-width="3.5" stroke="currentColor" fill="none" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" />
+              <path id="readinessRing" class="text-emerald-500 transition-all duration-500" stroke-width="3.5" stroke-dasharray="15, 100" stroke-linecap="round" stroke="currentColor" fill="none" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" />
+            </svg>
+            <span id="readinessPct" class="absolute text-[10px] font-extrabold text-slate-800">15%</span>
+          </div>
+          <div>
+            <div class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Deal Readiness</div>
+            <div id="readinessLabel" class="text-xs font-semibold text-slate-700">Kickoff</div>
+          </div>
+        </div>
+
+        <div class="h-6 w-px bg-slate-200"></div>
+
+        <!-- Win-Theme Weaver Meter -->
+        <div class="flex items-center gap-2">
+          <div>
+            <div class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Win Themes</div>
+            <div class="flex items-center gap-1 mt-0.5" id="wtWeaverDots">
+              <span class="w-2.5 h-2.5 rounded-full bg-slate-300"></span>
+              <span class="w-2.5 h-2.5 rounded-full bg-slate-300"></span>
+              <span class="w-2.5 h-2.5 rounded-full bg-slate-300"></span>
+              <span id="wtWeaverText" class="text-xs font-bold text-slate-700 ml-1">0/3</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="h-6 w-px bg-slate-200"></div>
+
+        <!-- XP & Badges Button -->
+        <button onclick="toggleBadgesModal()" class="flex items-center gap-2 px-2.5 py-1 rounded-xl hover:bg-white transition border border-transparent hover:border-slate-200">
+          <div class="w-6 h-6 rounded-lg bg-amber-100 text-amber-600 flex items-center justify-center">
+            <i data-lucide="award" class="w-3.5 h-3.5"></i>
+          </div>
+          <div class="text-left">
+            <div class="text-[10px] font-bold uppercase tracking-wider text-slate-400">XP & Badges</div>
+            <div id="xpCounter" class="text-xs font-bold text-amber-600">50 XP • 0/5</div>
+          </div>
+        </button>
+
+        <div class="h-6 w-px bg-slate-200"></div>
+
+        <!-- Red-Team Alert -->
+        <button onclick="showRedTeamAlert()" id="redTeamBtn" class="flex items-center gap-1.5 text-xs font-semibold px-2.5 py-1 rounded-xl bg-rose-50 text-rose-700 border border-rose-200 hover:bg-rose-100 transition">
+          <i data-lucide="shield-alert" class="w-3.5 h-3.5"></i>
+          <span id="redTeamShort">Red-Team: 2 Checks</span>
+        </button>
+      </div>
+
+      <!-- Right Actions: Guide, Save/Load Project & Export PPTX -->
+      <div class="flex items-center gap-2">
+        <a href="../docs/User_Guide.html" target="_blank" title="Open Offline User Guide" class="inline-flex items-center gap-1.5 px-2.5 py-2 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 font-semibold text-xs transition">
+          <i data-lucide="book-open" class="w-3.5 h-3.5 text-blue-600"></i>
+          <span class="hidden md:inline">Guide</span>
+        </a>
+        <button onclick="saveProjectFile()" title="Save Project (.json)" class="inline-flex items-center gap-1.5 px-2.5 py-2 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 font-semibold text-xs transition">
+          <i data-lucide="save" class="w-3.5 h-3.5 text-slate-600"></i>
+          <span class="hidden sm:inline">Save</span>
+        </button>
+        <label title="Open Saved Project (.json)" class="cursor-pointer inline-flex items-center gap-1.5 px-2.5 py-2 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 font-semibold text-xs transition">
+          <i data-lucide="folder-open" class="w-3.5 h-3.5 text-slate-600"></i>
+          <span class="hidden sm:inline">Open</span>
+          <input type="file" accept=".json" onchange="loadProjectFile(event)" class="hidden" />
+        </label>
+        <button onclick="exportPPTX()" id="exportBtn" class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white font-semibold text-sm shadow-md shadow-blue-500/20 transition active:scale-[0.98]">
+          <i data-lucide="download" class="w-4 h-4"></i>
+          <span>Export PPTX</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- 4-STAGE HORIZONTAL QUEST STEPPER -->
+    <div class="bg-slate-50/80 border-t border-slate-200">
+      <div class="max-w-[1680px] mx-auto px-4 sm:px-6 py-2 flex items-center justify-between gap-2 overflow-x-auto">
+        <div class="flex items-center gap-1 sm:gap-2 w-full">
+          <button onclick="goToStep(1)" id="stepTab1" class="step-tab flex-1 flex items-center justify-center gap-2 px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold transition whitespace-nowrap">
+            <span class="w-5 h-5 rounded-full flex items-center justify-center text-[11px] font-bold">1</span>
+            <span>Pursuit &amp; Variables</span>
+          </button>
+          <i data-lucide="chevron-right" class="w-4 h-4 text-slate-300 shrink-0"></i>
+          <button onclick="goToStep(2)" id="stepTab2" class="step-tab flex-1 flex items-center justify-center gap-2 px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold transition whitespace-nowrap">
+            <span class="w-5 h-5 rounded-full flex items-center justify-center text-[11px] font-bold">2</span>
+            <span>Win Themes</span>
+          </button>
+          <i data-lucide="chevron-right" class="w-4 h-4 text-slate-300 shrink-0"></i>
+          <button onclick="goToStep(3)" id="stepTab3" class="step-tab flex-1 flex items-center justify-center gap-2 px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold transition whitespace-nowrap">
+            <span class="w-5 h-5 rounded-full flex items-center justify-center text-[11px] font-bold">3</span>
+            <span>Visual Theme</span>
+          </button>
+          <i data-lucide="chevron-right" class="w-4 h-4 text-slate-300 shrink-0"></i>
+          <button onclick="goToStep(4)" id="stepTab4" class="step-tab flex-1 flex items-center justify-center gap-2 px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold transition whitespace-nowrap">
+            <span class="w-5 h-5 rounded-full flex items-center justify-center text-[11px] font-bold">4</span>
+            <span>7-Stage Slide Studio &amp; Export</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- ========================================================= -->
+  <!-- MAIN WORKSPACE CONTAINER                                  -->
+  <!-- ========================================================= -->
+  <main class="flex-1 max-w-[1680px] w-full mx-auto px-4 sm:px-6 py-5">
+
+    <!-- ==================== STEP 1: PURSUIT & VARIABLES ==================== -->
+    <section id="step1View" class="space-y-6">
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+        <div>
+          <span class="text-xs font-bold uppercase tracking-widest text-blue-600">Quest 1 of 4 • Setup</span>
+          <h1 class="text-2xl sm:text-3xl font-extrabold text-slate-900 mt-1">Select Proposal Type &amp; Deal Variables</h1>
+          <p class="text-sm text-slate-500 mt-1">Choose your pursuit archetype. ProposalForge automatically selects Core slides, maps Win Themes, and injects variables across all 40 slides.</p>
+        </div>
+        <button onclick="loadSampleDeal()" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 font-semibold text-sm transition shrink-0">
+          <i data-lucide="zap" class="w-4 h-4 text-amber-600"></i>
+          <span>Load Sample Enterprise Deal</span>
+        </button>
+      </div>
+
+      <!-- 7 Pursuit Cards Grid -->
+      <div id="pursuitGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5"></div>
+
+      <!-- Global Variables Form -->
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-6">
+        <div class="flex items-center justify-between mb-4">
+          <div class="flex items-center gap-2.5">
+            <div class="w-8 h-8 rounded-lg bg-blue-50 text-blue-600 flex items-center justify-center">
+              <i data-lucide="sliders-horizontal" class="w-4 h-4"></i>
+            </div>
+            <div>
+              <h2 class="font-display font-bold text-base text-slate-900">Global Deal Variables</h2>
+              <p class="text-xs text-slate-500">Auto-populated into titles, executive summaries, KPIs, and slide footers</p>
+            </div>
+          </div>
+          <span class="text-xs font-semibold text-emerald-600 bg-emerald-50 border border-emerald-200 px-2.5 py-1 rounded-full">Live Sync Across Deck</span>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Client Name *</label>
+            <input id="varClient" type="text" oninput="updateVar('client', this.value)" placeholder="e.g., ABCD Energy" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Your Organization Name *</label>
+            <input id="varOrg" type="text" oninput="updateVar('org', this.value)" placeholder="e.g., EFGH Consulting" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none" />
+          </div>
+          <div class="sm:col-span-2">
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Opportunity / Program Name *</label>
+            <input id="varProgram" type="text" oninput="updateVar('program', this.value)" placeholder="e.g., Next-Gen Cloud & AI Managed Services Consolidation" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Industry / Domain</label>
+            <select id="varIndustry" onchange="updateVar('industry', this.value)" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm bg-white focus:ring-2 focus:ring-blue-500 outline-none">
+              <option>Energy &amp; Utilities</option>
+              <option>BFSI (Banking &amp; Financial Services)</option>
+              <option>Telecom &amp; Media</option>
+              <option>Manufacturing &amp; Automotive</option>
+              <option>Retail &amp; CPG</option>
+              <option>Healthcare &amp; Life Sciences</option>
+              <option>Hi-Tech &amp; Platforms</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Estimated Deal Value / TCV</label>
+            <input id="varTcv" type="text" oninput="updateVar('tcv', this.value)" placeholder="e.g., $15M / 3 Years" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm focus:ring-2 focus:ring-blue-500 outline-none" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Target Savings / ROI Metric</label>
+            <input id="varSavings" type="text" oninput="updateVar('savings', this.value)" placeholder="e.g., 24% TCO Reduction & 50% MTTR Cut" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm focus:ring-2 focus:ring-blue-500 outline-none" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Geography / Region</label>
+            <input id="varGeo" type="text" oninput="updateVar('geo', this.value)" placeholder="e.g., UK & Europe / North America" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm focus:ring-2 focus:ring-blue-500 outline-none" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Submission Date</label>
+            <input id="varDate" type="text" oninput="updateVar('date', this.value)" placeholder="e.g., December 2026" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm focus:ring-2 focus:ring-blue-500 outline-none" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Lead Presenter / Delivery Partner</label>
+            <input id="varPresenter" type="text" oninput="updateVar('presenter', this.value)" placeholder="e.g., Alex Morgan, VP Delivery" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm focus:ring-2 focus:ring-blue-500 outline-none" />
+          </div>
+        </div>
+
+        <div class="mt-6 flex justify-end">
+          <button onclick="goToStep(2)" class="inline-flex items-center gap-2 px-6 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-semibold text-sm shadow-sm transition">
+            <span>Continue to Win Themes</span>
+            <i data-lucide="arrow-right" class="w-4 h-4"></i>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== STEP 2: WIN THEMES PLAYBOOK ==================== -->
+    <section id="step2View" class="hidden space-y-6">
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+        <div>
+          <span class="text-xs font-bold uppercase tracking-widest text-blue-600">Quest 2 of 4 • Capture Strategy</span>
+          <h1 class="text-2xl sm:text-3xl font-extrabold text-slate-900 mt-1">Lock Your Winning Themes &amp; Defuse Pitfalls</h1>
+          <p class="text-sm text-slate-500 mt-1">Auto-mapped from the Master Win Themes Playbook for <strong id="wtPursuitName" class="text-slate-800"></strong>.</p>
+        </div>
+        <div class="flex items-center gap-2">
+          <button onclick="goToStep(1)" class="px-4 py-2 rounded-xl border border-slate-200 bg-white text-slate-700 text-sm font-semibold hover:bg-slate-50">Back</button>
+          <button onclick="goToStep(3)" class="inline-flex items-center gap-2 px-5 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold shadow-sm">
+            <span>Next: Visual Theme</span>
+            <i data-lucide="arrow-right" class="w-4 h-4"></i>
+          </button>
+        </div>
+      </div>
+
+      <!-- Master Formula Banner -->
+      <div class="rounded-2xl bg-gradient-to-r from-slate-900 via-blue-950 to-indigo-950 text-white p-4 sm:p-5 flex flex-col md:flex-row md:items-center justify-between gap-4 shadow-md">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-xl bg-blue-500/20 border border-blue-400/30 flex items-center justify-center shrink-0">
+            <i data-lucide="trophy" class="w-5 h-5 text-amber-400"></i>
+          </div>
+          <div>
+            <div class="text-[11px] font-bold uppercase tracking-widest text-blue-300">Master Win Theme Formula</div>
+            <div class="font-display font-bold text-sm sm:text-base mt-0.5">
+              Client Priority <span class="text-blue-400">+</span> Differentiator <span class="text-blue-400">+</span> Quantified Proof <span class="text-emerald-400">= Outcome</span>
+            </div>
+          </div>
+        </div>
+        <div class="text-xs text-slate-300 max-w-md">
+          Locked themes automatically weave into <strong>A3 Executive Summary</strong>, <strong>A4 Win Themes</strong>, and <strong>G3 Why Us</strong>.
+        </div>
+      </div>
+
+      <!-- Win Themes Cards -->
+      <div id="winThemesList" class="grid grid-cols-1 lg:grid-cols-3 gap-4"></div>
+
+      <!-- Optional 4th Custom Win Theme -->
+      <div class="bg-white rounded-2xl border border-slate-200 p-5">
+        <div class="flex items-center justify-between mb-3">
+          <h3 class="font-display font-bold text-sm text-slate-900 flex items-center gap-2">
+            <i data-lucide="plus-circle" class="w-4 h-4 text-blue-600"></i>
+            Add Optional 4th Custom Win Theme
+          </h3>
+          <span class="text-xs text-slate-400">Optional</span>
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+          <input id="customWtTitle" type="text" placeholder="Theme Title (e.g., Sovereign Cloud Readiness)" class="px-3 py-2 rounded-xl border border-slate-200 text-sm outline-none focus:ring-2 focus:ring-blue-500" />
+          <input id="customWtDesc" type="text" placeholder="Differentiator + Quantified Proof..." class="md:col-span-2 px-3 py-2 rounded-xl border border-slate-200 text-sm outline-none focus:ring-2 focus:ring-blue-500" />
+        </div>
+        <div class="mt-3 flex justify-end">
+          <button onclick="addCustomWinTheme()" class="px-4 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold transition">Add Theme</button>
+        </div>
+      </div>
+
+      <!-- #1 Deal-Killing Pitfall Defuser -->
+      <div class="rounded-2xl border-2 border-rose-200 bg-rose-50/70 p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div class="flex items-start gap-3.5">
+          <div class="w-10 h-10 rounded-xl bg-rose-100 text-rose-600 flex items-center justify-center shrink-0 mt-0.5">
+            <i data-lucide="alert-triangle" class="w-5 h-5"></i>
+          </div>
+          <div>
+            <div class="text-xs font-extrabold uppercase tracking-wider text-rose-600">#1 Deal-Killing Pitfall to Defuse</div>
+            <p id="pitfallText" class="text-sm sm:text-base font-semibold text-rose-950 mt-0.5"></p>
+            <p class="text-xs text-rose-700 mt-1">Toggling this injects a protective countermeasure directly into your Executive Summary &amp; Risk slides.</p>
+          </div>
+        </div>
+        <button id="defusePitfallBtn" onclick="toggleDefusePitfall()" class="shrink-0 inline-flex items-center gap-2 px-5 py-2.5 rounded-xl font-bold text-sm transition shadow-sm">
+          <i data-lucide="shield-check" class="w-4 h-4"></i>
+          <span id="defusePitfallLabel">Defuse #1 Pitfall (+10% Readiness)</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- ==================== STEP 3: VISUAL THEME SELECTOR ==================== -->
+    <section id="step3View" class="hidden space-y-6">
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+        <div>
+          <span class="text-xs font-bold uppercase tracking-widest text-blue-600">Quest 3 of 4 • Boardroom Aesthetics</span>
+          <h1 class="text-2xl sm:text-3xl font-extrabold text-slate-900 mt-1">Choose Your Consulting Visual Theme</h1>
+          <p class="text-sm text-slate-500 mt-1">Applies instantaneously across all 40 live slides and your exported 16:9 PowerPoint (.pptx) deck.</p>
+        </div>
+        <div class="flex items-center gap-2">
+          <button onclick="goToStep(2)" class="px-4 py-2 rounded-xl border border-slate-200 bg-white text-slate-700 text-sm font-semibold hover:bg-slate-50">Back</button>
+          <button onclick="goToStep(4)" class="inline-flex items-center gap-2 px-5 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold shadow-sm">
+            <span>Enter 7-Stage Slide Studio</span>
+            <i data-lucide="arrow-right" class="w-4 h-4"></i>
+          </button>
+        </div>
+      </div>
+
+      <!-- 3 Theme Preview Cards -->
+      <div id="themeCardsGrid" class="grid grid-cols-1 lg:grid-cols-3 gap-5"></div>
+
+      <!-- Layout Density & Firm Style Tone -->
+      <div class="bg-white rounded-2xl border border-slate-200 p-5 grid grid-cols-1 md:grid-cols-2 gap-6">
+        <div>
+          <label class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-2">Layout Density</label>
+          <div class="grid grid-cols-2 gap-3">
+            <button onclick="setDensity('executive')" id="densExecutive" class="p-3 rounded-xl border text-left transition">
+              <div class="font-bold text-sm text-slate-900">Executive Visual</div>
+              <div class="text-xs text-slate-500 mt-0.5">Airy spacing, large KPIs, 3–4 crisp bullets</div>
+            </button>
+            <button onclick="setDensity('consulting')" id="densConsulting" class="p-3 rounded-xl border text-left transition">
+              <div class="font-bold text-sm text-slate-900">Consulting Structured</div>
+              <div class="text-xs text-slate-500 mt-0.5">Detailed proof points, tables &amp; governance depth</div>
+            </button>
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-2">Firm Style Tone (Guides AI Copilot)</label>
+          <select id="firmToneSelect" onchange="state.firmTone = this.value" class="w-full px-3.5 py-3 rounded-xl border border-slate-200 text-sm font-medium bg-white focus:ring-2 focus:ring-blue-500 outline-none">
+            <option value="Pyramid Executive">Pyramid Executive (Answer-First, Sharp Action Titles)</option>
+            <option value="Innovation & AI-Led">Innovation &amp; AI-Led (Ecosystem &amp; Value-First)</option>
+            <option value="Risk & CFO-First">Risk &amp; CFO-First (Compliance, Governance &amp; CFO Rigor)</option>
+            <option value="Enterprise Delivery Rigor">Enterprise Delivery Rigor (Scale, SLA/XLA &amp; Zero-Disruption KT)</option>
+          </select>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== STEP 4: 3-PANE 7-STAGE SLIDE STUDIO ==================== -->
+    <section id="step4View" class="hidden">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
+
+        <!-- LEFT PANE: 7-STAGE SLIDE NAVIGATOR (3 cols) -->
+        <aside class="lg:col-span-3 bg-white rounded-2xl border border-slate-200 shadow-sm flex flex-col max-h-[calc(100vh-160px)]">
+          <div class="p-3.5 border-b border-slate-200 space-y-2.5">
+            <div class="flex items-center justify-between">
+              <h2 class="font-display font-bold text-sm text-slate-900">7-Stage Blueprint (40)</h2>
+              <span id="selectedSlideCount" class="text-xs font-bold px-2 py-0.5 rounded-full bg-blue-50 text-blue-700">0 selected</span>
+            </div>
+            <!-- Quick Filter Buttons -->
+            <div class="grid grid-cols-3 gap-1">
+              <button onclick="applySlideFilter('core')" class="text-[11px] font-semibold py-1.5 px-1 rounded-lg bg-slate-100 hover:bg-blue-50 hover:text-blue-700 text-slate-700 transition">Core Only</button>
+              <button onclick="applySlideFilter('recommended')" class="text-[11px] font-semibold py-1.5 px-1 rounded-lg bg-slate-100 hover:bg-blue-50 hover:text-blue-700 text-slate-700 transition">Core + Opt</button>
+              <button onclick="applySlideFilter('all')" class="text-[11px] font-semibold py-1.5 px-1 rounded-lg bg-slate-100 hover:bg-blue-50 hover:text-blue-700 text-slate-700 transition">All 40</button>
+            </div>
+          </div>
+
+          <!-- Accordion List -->
+          <div id="stageAccordion" class="flex-1 overflow-y-auto p-2 space-y-1.5"></div>
+
+          <!-- Reuse Efficiency Footer -->
+          <div class="p-3 border-t border-slate-200 bg-slate-50 rounded-b-2xl flex items-center justify-between text-xs">
+            <span class="font-semibold text-slate-600 flex items-center gap-1.5">
+              <i data-lucide="recycle" class="w-3.5 h-3.5 text-emerald-600"></i>
+              <span id="reuseEfficiencyText">72% Reusable</span>
+            </span>
+            <span id="estBuildTime" class="font-bold text-slate-800">~18 mins</span>
+          </div>
+        </aside>
+
+        <!-- CENTER PANE: LIVE 16:9 SLIDE CANVAS + OPTIONS + DATA ENGINE (6 cols) -->
+        <div class="lg:col-span-6 space-y-4">
+          <!-- Center Toolbar -->
+          <div class="bg-white rounded-2xl border border-slate-200 shadow-sm px-4 py-2.5 flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-2 min-w-0">
+              <span id="activeSlideBadge" class="px-2 py-0.5 rounded-md bg-blue-600 text-white font-bold text-xs">A1</span>
+              <span id="activeSlideHeaderTitle" class="font-display font-bold text-sm text-slate-900 truncate">Title &amp; Objective</span>
+            </div>
+            <div class="flex items-center gap-1.5">
+              <button onclick="navigateSlide(-1)" title="Previous Slide" class="p-1.5 rounded-lg border border-slate-200 hover:bg-slate-50 text-slate-600">
+                <i data-lucide="chevron-left" class="w-4 h-4"></i>
+              </button>
+              <button onclick="navigateSlide(1)" title="Next Slide" class="p-1.5 rounded-lg border border-slate-200 hover:bg-slate-50 text-slate-600">
+                <i data-lucide="chevron-right" class="w-4 h-4"></i>
+              </button>
+              <div class="h-5 w-px bg-slate-200 mx-1"></div>
+              <button onclick="setCenterTab('options')" id="tabOptionsBtn" class="px-2.5 py-1 rounded-lg text-xs font-semibold transition">Slide Options</button>
+              <button onclick="setCenterTab('data')" id="tabDataBtn" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-semibold transition">
+                <i data-lucide="database" class="w-3.5 h-3.5"></i>
+                <span>Excel / DB Data</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- LIVE 16:9 WYSIWYG SLIDE CANVAS -->
+          <div id="slideCanvasWrapper" class="rounded-2xl shadow-lg border border-slate-200 overflow-hidden bg-white">
+            <div id="slideCanvas" class="slide-aspect p-6 sm:p-8 flex flex-col justify-between transition-colors duration-300">
+              <!-- Dynamically rendered slide content -->
+            </div>
+          </div>
+
+          <!-- BOTTOM PANEL: SLIDE OPTIONS TAB -->
+          <div id="panelOptions" class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 space-y-3">
+            <div class="flex items-center justify-between">
+              <div>
+                <h3 class="font-display font-bold text-sm text-slate-900 flex items-center gap-1.5">
+                  <i data-lucide="blocks" class="w-4 h-4 text-blue-600"></i>
+                  Modular Content Blocks (Click to Toggle on Slide)
+                </h3>
+                <p class="text-xs text-slate-500">Tap any consulting Lego block below to instantly add or remove structured points on this slide.</p>
+              </div>
+              <span class="text-[11px] font-semibold text-slate-400">Inline editing enabled above</span>
+            </div>
+            <div id="optionChipsContainer" class="flex flex-wrap gap-2"></div>
+          </div>
+
+          <!-- BOTTOM PANEL: EXCEL / DB DATA ENGINE TAB -->
+          <div id="panelData" class="hidden bg-white rounded-2xl border border-slate-200 shadow-sm p-4 space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3">
+              <div>
+                <h3 class="font-display font-bold text-sm text-slate-900 flex items-center gap-1.5">
+                  <i data-lucide="file-spreadsheet" class="w-4 h-4 text-emerald-600"></i>
+                  Excel / CSV &amp; Enterprise Database Connector
+                </h3>
+                <p class="text-xs text-slate-500">Upload a spreadsheet or pull a live enterprise dataset to render native tables &amp; charts.</p>
+              </div>
+              <label class="cursor-pointer inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold shadow-sm transition">
+                <i data-lucide="upload" class="w-3.5 h-3.5"></i>
+                <span>Upload Excel / CSV</span>
+                <input type="file" id="excelUploadInput" accept=".xlsx,.xls,.csv" onchange="handleExcelUpload(event)" class="hidden" />
+              </label>
+            </div>
+
+            <!-- 5 Simulated Enterprise DB Connectors -->
+            <div>
+              <div class="text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-2">1-Click Enterprise Database Presets</div>
+              <div class="flex flex-wrap gap-1.5" id="dbPresetButtons"></div>
+            </div>
+
+            <!-- Visualization Mode Selector -->
+            <div class="flex flex-wrap items-center justify-between gap-3 bg-slate-50 p-3 rounded-xl border border-slate-200">
+              <div class="flex items-center gap-2">
+                <span class="text-xs font-bold text-slate-700">Display Mode:</span>
+                <select id="vizModeSelect" onchange="updateDataVizMode(this.value)" class="px-2.5 py-1 rounded-lg border border-slate-200 text-xs font-semibold bg-white outline-none">
+                  <option value="none">No Data Visual</option>
+                  <option value="table">Structured Consulting Table</option>
+                  <option value="bar">Bar Chart</option>
+                  <option value="groupedBar">Grouped Comparison Bar</option>
+                  <option value="line">Line / Glide-Path Chart</option>
+                  <option value="doughnut">Doughnut Share Chart</option>
+                  <option value="split">Split View (Chart + Table)</option>
+                </select>
+              </div>
+              <div class="flex items-center gap-2">
+                <button onclick="addDataRow()" class="px-2.5 py-1 rounded-lg border border-slate-200 bg-white hover:bg-slate-100 text-xs font-semibold text-slate-700">+ Add Row</button>
+                <button onclick="applyDataToActiveSlide()" class="px-3.5 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold shadow-sm">Apply Data to Slide</button>
+              </div>
+            </div>
+
+            <!-- Editable Data Grid -->
+            <div id="dataGridContainer" class="overflow-x-auto border border-slate-200 rounded-xl max-h-52"></div>
+          </div>
+        </div>
+
+        <!-- RIGHT PANE: PERSISTENT AI SLIDE COPILOT CHAT (3 cols) -->
+        <aside class="lg:col-span-3 bg-white rounded-2xl border border-slate-200 shadow-sm flex flex-col h-[calc(100vh-160px)]">
+          <div class="p-3.5 border-b border-slate-200 flex items-center justify-between bg-gradient-to-r from-slate-900 to-blue-950 text-white rounded-t-2xl">
+            <div class="flex items-center gap-2">
+              <div class="w-7 h-7 rounded-lg bg-blue-500/30 flex items-center justify-center">
+                <i data-lucide="bot" class="w-4 h-4 text-blue-300"></i>
+              </div>
+              <div>
+                <div class="font-display font-bold text-sm leading-tight">AI Slide Copilot</div>
+                <div id="copilotSlideTag" class="text-[11px] text-blue-200">Editing: A1 Title &amp; Objective</div>
+              </div>
+            </div>
+            <div class="flex items-center gap-1.5">
+              <button onclick="undoLastAiEdit()" id="undoAiBtn" class="hidden text-[11px] font-semibold px-2 py-1 rounded-lg bg-white/10 hover:bg-white/20 text-white transition" title="Undo last AI edit">
+                Undo
+              </button>
+              <button onclick="toggleAiSettingsModal()" class="p-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-white transition" title="Offline &amp; Copilot Settings">
+                <i data-lucide="settings" class="w-3.5 h-3.5"></i>
+              </button>
+            </div>
+          </div>
+
+          <!-- One-Click Smart Action Chips -->
+          <div class="p-2.5 border-b border-slate-100 bg-slate-50 flex flex-wrap gap-1.5">
+            <button onclick="runSmartAction('Sharpen into a crisp Pyramid Action Title with quantified impact')" class="text-[11px] font-semibold px-2 py-1 rounded-lg bg-white border border-slate-200 hover:border-blue-400 hover:text-blue-700 text-slate-700 transition">✨ Action Title</button>
+            <button onclick="runSmartAction('Weave our locked Win Themes naturally into this slide')" class="text-[11px] font-semibold px-2 py-1 rounded-lg bg-white border border-slate-200 hover:border-blue-400 hover:text-blue-700 text-slate-700 transition">🎯 Weave Win Themes</button>
+            <button onclick="runSmartAction('Add quantified IT services proof points and KPI metrics')" class="text-[11px] font-semibold px-2 py-1 rounded-lg bg-white border border-slate-200 hover:border-blue-400 hover:text-blue-700 text-slate-700 transition">📊 Add Proof &amp; KPIs</button>
+            <button onclick="runSmartAction('Defuse the pursuit #1 deal-killing pitfall on this slide')" class="text-[11px] font-semibold px-2 py-1 rounded-lg bg-white border border-slate-200 hover:border-rose-400 hover:text-rose-700 text-slate-700 transition">🛡️ Defuse Pitfall</button>
+            <button onclick="runSmartAction('Simplify language for an executive C-suite audience')" class="text-[11px] font-semibold px-2 py-1 rounded-lg bg-white border border-slate-200 hover:border-blue-400 hover:text-blue-700 text-slate-700 transition">⚡ Simplify C-Suite</button>
+          </div>
+
+          <!-- Chat Messages -->
+          <div id="chatThread" class="flex-1 overflow-y-auto p-3 space-y-3 text-xs">
+            <div class="bg-blue-50 border border-blue-100 rounded-xl p-3 text-slate-700">
+              <strong class="text-blue-900">100% Offline Copilot Ready:</strong> Tap any smart action above or type raw notes &amp; metrics (e.g., <em>"Cut ABCD Energy's MTTR by 50% and maintained 45% GM"</em>). Runs instantly offline — or connect local Ollama via the gear icon.
+            </div>
+          </div>
+
+          <!-- Chat Input -->
+          <form onsubmit="handleChatSubmit(event)" class="p-3 border-t border-slate-200 bg-white rounded-b-2xl">
+            <div class="flex items-center gap-2">
+              <input id="chatInput" type="text" placeholder="Instruct Copilot for this slide..." class="flex-1 px-3 py-2 rounded-xl border border-slate-200 text-xs focus:ring-2 focus:ring-blue-500 outline-none" />
+              <button type="submit" id="chatSendBtn" class="p-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white transition shrink-0">
+                <i data-lucide="send" class="w-4 h-4"></i>
+              </button>
+            </div>
+          </form>
+        </aside>
+      </div>
+    </section>
+  </main>
+
+  <!-- ========================================================= -->
+  <!-- MODALS (BADGES, RED-TEAM ALERT, EXPORT PROGRESS, TOAST)   -->
+  <!-- ========================================================= -->
+  <div id="badgesModal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl border border-slate-200">
+      <div class="flex items-center justify-between mb-4">
+        <h3 class="font-display font-bold text-lg text-slate-900 flex items-center gap-2">
+          <i data-lucide="award" class="w-5 h-5 text-amber-500"></i>
+          Pursuit Achievements
+        </h3>
+        <button onclick="toggleBadgesModal()" class="p-1 rounded-lg hover:bg-slate-100 text-slate-500"><i data-lucide="x" class="w-4 h-4"></i></button>
+      </div>
+      <div id="badgesList" class="space-y-2.5"></div>
+    </div>
+  </div>
+
+  <div id="exportModal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl text-center space-y-4">
+      <div class="w-12 h-12 rounded-2xl bg-blue-50 text-blue-600 flex items-center justify-center mx-auto">
+        <i data-lucide="presentation" class="w-6 h-6 animate-pulse"></i>
+      </div>
+      <h3 class="font-display font-bold text-lg text-slate-900">Generating Boardroom PPTX</h3>
+      <p id="exportStatusText" class="text-sm text-slate-500">Assembling selected slides...</p>
+      <div class="w-full h-2 bg-slate-100 rounded-full overflow-hidden">
+        <div id="exportProgressBar" class="h-full bg-blue-600 transition-all duration-300" style="width: 15%"></div>
+      </div>
+    </div>
+  </div>
+
+    <div id="aiSettingsModal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl border border-slate-200 space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="font-display font-bold text-lg text-slate-900 flex items-center gap-2">
+          <i data-lucide="settings" class="w-5 h-5 text-blue-600"></i>
+          Offline &amp; AI Copilot Settings
+        </h3>
+        <button onclick="toggleAiSettingsModal()" class="p-1 rounded-lg hover:bg-slate-100 text-slate-500"><i data-lucide="x" class="w-4 h-4"></i></button>
+      </div>
+      <div class="space-y-3 text-xs">
+        <div>
+          <label class="block font-bold text-slate-700 mb-1">Copilot Engine Mode</label>
+          <select id="aiModeSelect" onchange="toggleAiModeFields()" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs bg-white outline-none focus:ring-2 focus:ring-blue-500">
+            <option value="offline">100% Offline Playbook Engine (Instant, Zero Internet)</option>
+            <option value="ollama">Local Ollama LLM (100% Offline via localhost:11434)</option>
+            <option value="gemini">Optional Gemini API Key (Requires Internet)</option>
+          </select>
+        </div>
+        <div id="ollamaFields" class="hidden space-y-2 p-3 rounded-xl bg-slate-50 border border-slate-200">
+          <div>
+            <label class="block font-semibold text-slate-600 mb-1">Ollama Endpoint</label>
+            <input id="ollamaUrlInput" type="text" value="http://localhost:11434/api/generate" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-200 text-xs outline-none" />
+          </div>
+          <div>
+            <label class="block font-semibold text-slate-600 mb-1">Local Model Name</label>
+            <input id="ollamaModelInput" type="text" value="llama3.1" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-200 text-xs outline-none" />
+          </div>
+        </div>
+        <div id="geminiFields" class="hidden space-y-2 p-3 rounded-xl bg-slate-50 border border-slate-200">
+          <div>
+            <label class="block font-semibold text-slate-600 mb-1">Gemini API Key (Stored Locally Only)</label>
+            <input id="geminiKeyInput" type="password" placeholder="AIza..." class="w-full px-2.5 py-1.5 rounded-lg border border-slate-200 text-xs outline-none" />
+          </div>
+        </div>
+        <div class="pt-2 border-t border-slate-100 flex items-center justify-between gap-2">
+          <button onclick="resetLocalDraft()" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-rose-200 bg-rose-50 hover:bg-rose-100 text-rose-700 font-semibold text-xs transition">
+            <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i>
+            <span>Reset Draft</span>
+          </button>
+          <button onclick="saveAiSettings()" class="px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-semibold text-xs transition">Save Settings</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="fixed bottom-5 right-5 z-50 hidden items-center gap-2.5 px-4 py-3 rounded-xl bg-slate-900 text-white text-sm font-medium shadow-xl">
+    <i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-400"></i>
+    <span id="toastMsg">Saved!</span>
+  </div>
+
+  <!-- Hidden Offscreen Canvas for PPTX Chart Rendering -->
+  <canvas id="offscreenChartCanvas" width="800" height="420" class="hidden"></canvas>
+
+  <!-- ========================================================= -->
+  <!-- APPLICATION LOGIC                                         -->
+  <!-- ========================================================= -->
+  <script>
+    // =========================================================
+    // 1. MASTER DATA: 7 PURSUITS, 3 THEMES, 40 SLIDES, 5 DBs
+    // =========================================================
+    const PURSUITS = [
+      {
+        code: 'RFI',
+        name: 'RFI (Request for Information)',
+        buyer: 'Enterprise Architect, VMO, Strategy Lead',
+        goal: 'Shape RFP & Get Shortlisted',
+        coreCount: 15, optCount: 17,
+        badgeColor: 'bg-sky-100 text-sky-700',
+        winThemes: [
+          { id: 'WT1', title: 'Thought Leadership & RFP Shaping', desc: 'Embed our reference architecture, AI accelerators & XLA metrics into the future RFP scorecard.', active: true },
+          { id: 'WT2', title: 'Proven Scale & Compliance Readiness', desc: 'Prove global delivery breadth, analyst rankings & ISO/SOC/regulatory readiness without rigid pricing.', active: true },
+          { id: 'WT3', title: 'Low-Friction Discovery / PoC Path', desc: 'Offer a co-funded 4–6 week readiness workshop or rapid PoC to de-risk the upcoming RFP.', active: true }
+        ],
+        pitfall: 'Generic brochureware or committing binding rates before scope is finalized.'
+      },
+      {
+        code: 'RFP',
+        name: 'RFP (Request for Proposal)',
+        buyer: 'CIO, Procurement, Eval Panel',
+        goal: 'Win a Scored Evaluation',
+        coreCount: 27, optCount: 12,
+        badgeColor: 'bg-blue-100 text-blue-700',
+        winThemes: [
+          { id: 'WT1', title: '100% Compliance & Zero Ambiguity', desc: 'Mirror RFP headings 1:1 with sharp compliance matrix, clear scope boundaries & zero hidden change orders.', active: true },
+          { id: 'WT2', title: 'AI Productivity & Fee-at-Risk XLAs', desc: 'Commit YoY AI glide path (25–30% TCO reduction) backed by warranted SLAs and user XLAs.', active: true },
+          { id: 'WT3', title: 'De-Risked 90-Day Transition', desc: 'Tollgate-verified KT playbook and parallel runs guaranteeing zero Day-1 disruption at takeover.', active: true }
+        ],
+        pitfall: 'Company-first pitch, unverified claims, or leaking unit rates into technical volumes.'
+      },
+      {
+        code: 'Orl',
+        name: 'Bid Orals (Finalist Presentation)',
+        buyer: 'C-Suite Final Decision Makers',
+        goal: 'Win Confidence & Chemistry',
+        coreCount: 20, optCount: 15,
+        badgeColor: 'bg-indigo-100 text-indigo-700',
+        winThemes: [
+          { id: 'WT1', title: 'Buy the Named A-Team, Not Slides', desc: 'Spotlight committed Delivery Director, Chief Architect & Transition Lead — 100% named & present.', active: true },
+          { id: 'WT2', title: 'Show, Don\'t Tell (Live Proof)', desc: 'Run live AI accelerator or GenAI ops demo and walk through tangible Day 1 to Day 90 wins.', active: true },
+          { id: 'WT3', title: 'Candid Risk & Transition Mastery', desc: 'Surface toughest transition and adoption risks upfront with pre-engineered countermeasures.', active: true }
+        ],
+        pitfall: 'Reading 40 dense slides verbatim or parading executives who vanish post-signature.'
+      },
+      {
+        code: 'VC',
+        name: 'Vendor Consolidation',
+        buyer: 'CIO (Risk), CFO (Savings), CPO (Governance)',
+        goal: 'Win Sole / Larger Share (5–15 → 1–3 Partners)',
+        coreCount: 31, optCount: 6,
+        badgeColor: 'bg-purple-100 text-purple-700',
+        winThemes: [
+          { id: 'WT1', title: '\'1 + 1 = 3\' Cross-Tower Synergy', desc: 'Eliminate 18–25% fragmentation tax via harmonized accounts, delivery org & unified SIAM.', active: true },
+          { id: 'WT2', title: 'Risk-Free Takeover Factory', desc: 'Automated GenAI code/doc discovery + SME rebadging neutralize hostile incumbent KT resistance.', active: true },
+          { id: 'WT3', title: 'Self-Funding Transformation', desc: 'Year 1 run-rate savings fund Cloud, AI & AIOps modernization while returning positive CFO NPV.', active: true }
+        ],
+        pitfall: 'Underestimating hostile incumbent resistance or broken financial math across slides.'
+      },
+      {
+        code: 'NL',
+        name: 'New Logo (Hunting)',
+        buyer: 'CxO, BU Head, Innovation Sponsor',
+        goal: 'Open the Door & Win Foothold',
+        coreCount: 17, optCount: 12,
+        badgeColor: 'bg-emerald-100 text-emerald-700',
+        winThemes: [
+          { id: 'WT1', title: 'Provocative Industry POV (\'So What?\')', desc: 'Lead with sharp peer benchmarks & cost-of-inaction insights — not five slides of company history.', active: true },
+          { id: 'WT2', title: 'Fast, Low-Risk Entry Wedge', desc: 'Propose fixed-scope 8–12 week diagnostic, pilot, or high-ROI quick win that proves value swiftly.', active: true },
+          { id: 'WT3', title: 'Challenger Agility + Tier-1 Proof', desc: 'Combine hungry senior attention with audited peer-industry metrics and hyperscaler co-funding.', active: true }
+        ],
+        pitfall: 'Pitching a massive multi-year deal on meeting #1 or talking about ourselves too early.'
+      },
+      {
+        code: 'NN',
+        name: 'Net-New in Existing Client',
+        buyer: 'CIO, Business Sponsor, CFO, Proc',
+        goal: 'Win New Tower / BU / Cloud / AI',
+        coreCount: 24, optCount: 13,
+        badgeColor: 'bg-teal-100 text-teal-700',
+        winThemes: [
+          { id: 'WT1', title: 'Trusted Today, Transformative Tomorrow', desc: 'Leverage proven KPIs, CSAT, systems & domain knowledge to cut ramp-up 50% vs. any new vendor.', active: true },
+          { id: 'WT2', title: 'Zero-Cannibalization Ring-Fencing', desc: 'Dedicated net-new pod & separate PO guarantee zero double-billing and zero drag on current SLAs.', active: true },
+          { id: 'WT3', title: 'Hurdle-Beating Self-Funded Case', desc: 'Deliver CFO NPV & <12-mo payback via self-funded, shared-risk, or outcome-linked pricing.', active: true }
+        ],
+        pitfall: 'Looking complacent, ignoring current delivery issues (own fixes!), or stepping on peer vendors.'
+      },
+      {
+        code: 'UC',
+        name: 'Upsell / Cross-Sell (Farming)',
+        buyer: 'Account CIO, Adjacent BUs, VMO',
+        goal: 'Expand Service Lines & Wallet Share',
+        coreCount: 21, optCount: 13,
+        badgeColor: 'bg-amber-100 text-amber-700',
+        winThemes: [
+          { id: 'WT1', title: 'Earned Scorecard → Whitespace Unlock', desc: 'Translate audited SLA/CSAT wins into adjacent lines (Cloud, Data/AI, Cyber, ERP) via whitespace map.', active: true },
+          { id: 'WT2', title: 'Joint Ecosystem & Partner Accelerators', desc: 'Bundle hyperscaler/SaaS partner IP (SAP, ServiceNow, Salesforce, AWS/Azure) into one roadmap.', active: true },
+          { id: 'WT3', title: 'Portfolio Rebates & Shared Governance', desc: 'Unlock higher volume-tier discounts and extend existing QBRs with minimal procurement overhead.', active: true }
+        ],
+        pitfall: 'Pushing disconnected add-ons instead of tying expansion to the 1–3 year joint roadmap.'
+      }
+    ];
+
+    const THEMES = {
+      light: {
+        id: 'light',
+        name: 'Executive Ivory (Pyramid Light)',
+        tag: 'Light Theme',
+        desc: 'Crisp white canvas, deep navy headers, emerald-teal accents — airy & print-ready.',
+        bg: '#FFFFFF',
+        surface: '#F8FAFC',
+        border: '#E2E8F0',
+        header: '#0F2537',
+        accent: '#0D9488',
+        accent2: '#1E4E79',
+        text: '#1E293B',
+        muted: '#64748B',
+        kpiBg: '#F1F5F9',
+        footerBg: '#F8FAFC',
+        chartColors: ['#0F2537', '#0D9488', '#3B82F6', '#D97706']
+      },
+      medium: {
+        id: 'medium',
+        name: 'Consulting Slate (Corporate Medium)',
+        tag: 'Medium Theme',
+        desc: 'Soft steel-blue canvas, royal cobalt headers, indigo & amber highlights — modern corporate.',
+        bg: '#EEF2F7',
+        surface: '#FFFFFF',
+        border: '#CBD5E1',
+        header: '#1E40AF',
+        accent: '#4F46E5',
+        accent2: '#D97706',
+        text: '#0F172A',
+        muted: '#475569',
+        kpiBg: '#FFFFFF',
+        footerBg: '#E2E8F0',
+        chartColors: ['#1E40AF', '#4F46E5', '#D97706', '#0D9488']
+      },
+      dark: {
+        id: 'dark',
+        name: 'Boardroom Obsidian',
+        tag: 'Dark Theme',
+        desc: 'Deep midnight navy canvas, crisp white titles, luminous cyan & violet accents — keynote impact.',
+        bg: '#0B1120',
+        surface: '#111827',
+        border: '#1E293B',
+        header: '#F8FAFC',
+        accent: '#06B6D4',
+        accent2: '#8B5CF6',
+        text: '#E2E8F0',
+        muted: '#94A3B8',
+        kpiBg: '#1E293B',
+        footerBg: '#0F172A',
+        chartColors: ['#06B6D4', '#8B5CF6', '#3B82F6', '#F59E0B']
+      }
+    };
+
+    const STAGES = [
+      { id: 'A', name: '1) Opening', color: 'text-blue-600' },
+      { id: 'B', name: '2) Client Context & Understanding', color: 'text-indigo-600' },
+      { id: 'C', name: '3) Solution', color: 'text-cyan-600' },
+      { id: 'D', name: '4) Delivery Model', color: 'text-teal-600' },
+      { id: 'E', name: '5) Proof', color: 'text-emerald-600' },
+      { id: 'F', name: '6) Plan, Risk & Governance', color: 'text-amber-600' },
+      { id: 'G', name: '7) Commercials & Close', color: 'text-purple-600' }
+    ];
+
+    const DB_DATASETS = [
+      {
+        id: 'tco',
+        name: 'Commercial TCO & 3-Yr Savings',
+        vizMode: 'groupedBar',
+        headers: ['Year', 'Baseline Spend ($M)', 'Consolidated Spend ($M)', 'Net Savings ($M)'],
+        rows: [
+          ['Year 1', 12.5, 10.2, 2.3],
+          ['Year 2', 13.0, 9.4, 3.6],
+          ['Year 3', 13.6, 8.8, 4.8]
+        ]
+      },
+      {
+        id: 'sla',
+        name: 'SLA / KPI / XLA Scorecard',
+        vizMode: 'bar',
+        headers: ['Metric', 'Before (%)', 'After (%)'],
+        rows: [
+          ['MTTR Reduction', 100, 50],
+          ['Incident Backlog', 100, 50],
+          ['Defect Leakage', 25, 4],
+          ['User XLA / CSAT', 74, 95]
+        ]
+      },
+      {
+        id: 'vc_footprint',
+        name: 'Vendor Consolidation Footprint',
+        vizMode: 'table',
+        headers: ['Incumbent', 'Annual Spend ($M)', 'FTEs', 'Target Savings (%)'],
+        rows: [
+          ['Incumbent Vendor A', 2.0, 28, '22%'],
+          ['Incumbent Vendor B', 2.0, 26, '24%'],
+          ['Incumbent Vendor C', 2.3, 30, '26%'],
+          ['Incumbent Vendor D', 0.5, 8, '20%']
+        ]
+      },
+      {
+        id: 'pyramid',
+        name: 'Transition Ramp-Up (Months 1-6)',
+        vizMode: 'line',
+        headers: ['Month', 'Onsite FTEs', 'Offshore FTEs'],
+        rows: [
+          ['M1', 12, 18],
+          ['M2', 14, 32],
+          ['M3', 12, 48],
+          ['M4', 10, 62],
+          ['M5', 9, 68],
+          ['M6', 8, 72]
+        ]
+      },
+      {
+        id: 'certs',
+        name: 'Certified Talent & Credentials',
+        vizMode: 'doughnut',
+        headers: ['Practice Area', 'Certified Experts'],
+        rows: [
+          ['Cloud (AWS/Azure)', 420],
+          ['GenAI & Data', 310],
+          ['SAP / Salesforce', 280],
+          ['Cyber & DevSecOps', 190]
+        ]
+      }
+    ];
+
+    // All 40 Blueprint Slides (A1 -> G5; D4 folded into D1 & E1 per blueprint)
+    const ALL_CODES = ['RFI','RFP','Orl','VC','NL','NN','UC'];
+    const SLIDES_BLUEPRINT = [
+      // A. OPENING (4)
+      { id: 'A1', stage: 'A', title: 'Title & Objective', reuse: 'S', coreFor: ALL_CODES, optFor: [],
+        actionTitle: '{{program}}', subtitle: 'Prepared exclusively for {{client}} by {{org}} • {{geo}} • {{date}}',
+        bullets: ['Decision Ask: Approve strategic partnership & mobilization roadmap', 'Target Impact: {{savings}} across {{tcv}}', 'Lead Partner: {{presenter}}'],
+        kpis: [{ label: 'Deal Scope', value: '{{tcv}}' }, { label: 'Target ROI', value: '{{savings}}' }, { label: 'Industry', value: '{{industry}}' }],
+        chips: ['Boardroom Decision Ask', 'Confidentiality Footer', 'Executive Sponsor Alignment', 'Zero-Disruption Guarantee']
+      },
+      { id: 'A2', stage: 'A', title: 'Agenda', reuse: 'S', coreFor: ['RFP','Orl','VC'], optFor: ['RFI','NL','NN','UC'],
+        actionTitle: 'Structured Agenda Mapped Directly to {{client}} Evaluation Priorities', subtitle: 'Aligned 1:1 to decision criteria with dedicated time for Q&A',
+        bullets: ['01. Executive Summary & Locked Win Themes (10 mins)', '02. Client Context, Scope & Current-State Diagnosis (10 mins)', '03. AI-Powered Target Solution & Operating Model (15 mins)', '04. De-Risked 90-Day Transition, Team & Governance (15 mins)', '05. Business Case, Commercial Options & Next Steps (10 mins)'],
+        kpis: [{ label: 'Session Length', value: '60 Mins' }, { label: 'Q&A Buffer', value: '15 Mins' }],
+        chips: ['Scoring-Mapped Agenda', 'Time-Split Oral Agenda', 'Live Demo Slot Included', 'Executive Q&A Checkpoint']
+      },
+      { id: 'A3', stage: 'A', title: 'Executive Summary', reuse: 'C', coreFor: ALL_CODES, optFor: [],
+        actionTitle: '{{org}} Delivers {{savings}} for {{client}} with Zero Day-1 Disruption', subtitle: 'Answer-First Executive Summary — Finalize Last Before Red-Team Review',
+        bullets: ['Client Priority: Modernize {{industry}} operations while cutting run-rate TCO', 'Our Solution: AI-first operating model + unified governance + pre-vetted A-team', 'Proven Impact: {{savings}} backed by fee-at-risk SLAs and XLAs', 'The Ask: Authorize Phase-1 mobilization & joint governance kickoff'],
+        kpis: [{ label: 'Target Value', value: '{{tcv}}' }, { label: 'ROI / Savings', value: '{{savings}}' }, { label: 'Day-1 Sev-1s', value: 'Zero' }],
+        chips: ['Top 3 Client Priorities', '3-Year NPV Highlight', 'Fee-at-Risk Commitment', 'Named Executive Sponsor']
+      },
+      { id: 'A4', stage: 'A', title: 'What Matters & Win Themes', reuse: 'C', coreFor: ['RFP','Orl','VC','NL','NN','UC'], optFor: ['RFI'],
+        actionTitle: 'Three Proof-Backed Win Themes Directly Answering {{client}}\'s Core Priorities', subtitle: 'Client Priority + Differentiator + Quantified Proof = Measurable Outcome',
+        bullets: ['Win Theme 1: Auto-synced from Step 2 Capture Strategy', 'Win Theme 2: Auto-synced from Step 2 Capture Strategy', 'Win Theme 3: Auto-synced from Step 2 Capture Strategy'],
+        kpis: [{ label: 'Win Themes', value: '3 Locked' }, { label: 'Pitfall Guard', value: 'Active' }],
+        chips: ['Link to CFO Priorities', 'Link to CIO Priorities', 'Peer Benchmark Proof', 'Risk Countermeasure']
+      },
+
+      // B. CLIENT CONTEXT & UNDERSTANDING (7)
+      { id: 'B1', stage: 'B', title: 'Partnership Journey', reuse: 'S', coreFor: ['VC','NN','UC'], optFor: ['RFP','Orl'],
+        actionTitle: 'Our Shared Journey with {{client}}: Proven Delivery Trust Over Time', subtitle: 'Key milestones, operational wins, and institutional domain knowledge',
+        bullets: ['Year 1–2: Stabilized core applications and achieved 99.9% SLA compliance', 'Year 3: Transitioned operations to DevOps; cut MTTR and incident backlog by 50%', 'Today: Ready to scale institutional knowledge into {{program}}'],
+        kpis: [{ label: 'CSAT Score', value: '4.8 / 5.0' }, { label: 'MTTR Cut', value: '-50%' }, { label: 'Defect Drop', value: '>80%' }],
+        chips: ['Shared Timeline', 'Joint Innovation Wins', 'Executive Trust Capital', 'Zero-Ramp Advantage']
+      },
+      { id: 'B2', stage: 'B', title: 'Problem Statement', reuse: 'C', coreFor: ALL_CODES, optFor: [],
+        actionTitle: 'Fragmented Operations & Rising Run Costs Threaten {{client}}\'s Growth Agenda', subtitle: 'Quantifying current pain points and the cost of inaction in {{industry}}',
+        bullets: ['Operational Friction: High incident backlogs, slow MTTR, and siloed vendor handoffs', 'Cost of Inaction: 18–25% fragmentation tax draining modernization budget', 'Regulatory & Compliance Pressure: Stricter audit, security, and uptime mandates'],
+        kpis: [{ label: 'Fragmentation Tax', value: '18–25%' }, { label: 'Tech Debt Drag', value: 'High' }],
+        chips: ['Cost of Inaction KPIs', 'Regulatory Triggers', 'Voice of Business Users', 'Legacy Monolith Bottlenecks']
+      },
+      { id: 'B3', stage: 'B', title: 'Scope & Assumptions', reuse: 'C', coreFor: ['RFP','Orl','VC','NN','UC'], optFor: ['RFI','NL'],
+        actionTitle: 'Crystal-Clear Scope Boundaries & Assumptions Eliminate Hidden Change Orders', subtitle: 'In-scope towers, explicit exclusions, and shared client dependencies',
+        bullets: ['In-Scope: End-to-end L2/L3/SRE support, Cloud/AI modernization, and 24×7 governance', 'Out-of-Scope: Third-party software licensing and physical data-center hardware', 'Key Assumptions: Timely client environment access, KT sign-offs, and API documentation'],
+        kpis: [{ label: 'RFP Compliance', value: '100%' }, { label: 'Change-Order Risk', value: 'Minimal' }],
+        chips: ['In/Out of Scope Matrix', 'Volume Baselines', 'Margin-Shield Assumptions', 'Zero-Cannibalization Rules']
+      },
+      { id: 'B4', stage: 'B', title: 'Current-State Assessment', reuse: 'C', coreFor: ['VC','NN','UC'], optFor: ['RFI','RFP','Orl','NL'],
+        actionTitle: 'Current-State Maturity Baseline Highlights Immediate Consolidation Upside', subtitle: 'Diagnostic heatmap across incumbent vendors, processes, and tech stack',
+        bullets: ['Multi-vendor sprawl across incumbents drives duplicate management overhead', 'Manual L1/L2 ticket triage creates avoidable MTTR spikes and defect leakage', 'Consolidating into a unified AIOps model unlocks {{savings}}'],
+        kpis: [{ label: 'Maturity Score', value: '2.4 / 5.0' }, { label: 'Target State', value: '4.5 / 5.0' }],
+        chips: ['Vendor-by-Vendor Heatmap', 'App Portfolio Complexity', 'Automation Readiness', 'Skill Gap Baseline'],
+        defaultDataset: 'vc_footprint'
+      },
+      { id: 'B5', stage: 'B', title: 'Performance Scorecard', reuse: 'S', coreFor: ['VC','NN','UC'], optFor: ['RFP','Orl'],
+        actionTitle: 'Audited Delivery Scorecard Demonstrates Consistent SLA & Quality Excellence', subtitle: 'Transparent historical metrics, CSAT trends, and proactive fixes',
+        bullets: ['Reduced Mean Time to Resolve (MTTR) by 50% and halved incident backlog', 'Slashed recurring production defects from 25 to <5 via right-group routing', 'Maintained 99.8% SLA adherence while absorbing unbilled governance rigor'],
+        kpis: [{ label: 'MTTR Cut', value: '-50%' }, { label: 'Backlog Cut', value: '-50%' }, { label: 'Defects', value: '25 → <5' }],
+        chips: ['SLA/KPI Trends', 'Audited CSAT', 'Honest Risks + Fixes', 'Delivered Savings'],
+        defaultDataset: 'sla'
+      },
+      { id: 'B6', stage: 'B', title: 'Industry Point of View', reuse: 'S', coreFor: ['RFI','NL'], optFor: ['RFP','NN','UC'],
+        actionTitle: '{{industry}} Leaders Are Shifting from Staff-Aug to Agentic AI Operations', subtitle: '3 market shifts and what they mean for {{client}}\'s 2026–2028 roadmap',
+        bullets: ['Trend 1: Top-quartile peers automate 45% of L1/L2 ops using Agentic AIOps', 'Trend 2: Vendor consolidation (12→2 partners) funds cloud modernization self-sufficiently', 'So What for {{client}}: Early movers capture 25%+ TCO advantage within 12 months'],
+        kpis: [{ label: 'Peer AI Adoption', value: '45% Ops' }, { label: 'TCO Advantage', value: '25%+' }],
+        chips: ['Peer Benchmarks', 'Regulatory Shifts', 'AI Disruption Curve', 'Executive So-What']
+      },
+      { id: 'B7', stage: 'B', title: 'Whitespace & Stakeholders', reuse: 'C', coreFor: ['NN','UC'], optFor: ['VC','NL'],
+        actionTitle: 'High-Value Whitespace Across Cloud, Data & AI Unlocks Adjacent ROI', subtitle: 'Mapping current footprint vs. untapped service lines and sponsor priorities',
+        bullets: ['Current Footprint: Strong credibility in core engineering and L2/L3 SRE operations', 'Priority Whitespace: Cloud-native modernization, GenAI automation, and ERP integration', 'Stakeholder Alignment: Joint value roadmaps tailored to CIO, CFO, and BU Heads'],
+        kpis: [{ label: 'Current Share', value: '30–65%' }, { label: 'Expansion Runway', value: '2.5x' }],
+        chips: ['Whitespace Grid', 'Sponsor Mapping', 'Adjacent Service Lines', 'Cross-Sell Quick Wins']
+      },
+
+      // C. SOLUTION (6)
+      { id: 'C1', stage: 'C', title: 'Solution & Architecture', reuse: 'C', coreFor: ['RFP','Orl','VC','NN','UC'], optFor: ['RFI','NL'],
+        actionTitle: 'Cloud-Native, API-First Target Architecture Built for Scale & Resilience', subtitle: 'Modernizing monolithic bottlenecks into modular microservices for {{client}}',
+        bullets: ['Decoupled Microservices: Zero-downtime strangler-fig migration from legacy monoliths', 'Unified Observability: Real-time telemetry, automated alerting, and self-healing pipelines', 'Seamless Integration: Pre-built connectors for SAP, Salesforce, ServiceNow, and Cloud'],
+        kpis: [{ label: 'Availability', value: '99.95%' }, { label: 'Release Velocity', value: '3x Faster' }],
+        chips: ['Microservices Modernization', 'API-First Blueprint', 'Req-to-Design Traceability', 'Phased Migration Waves']
+      },
+      { id: 'C2', stage: 'C', title: 'Operating Model', reuse: 'S', coreFor: ['RFP','Orl','VC','NN'], optFor: ['RFI','UC'],
+        actionTitle: 'Unified Product-Aligned Operating Model Replaces Siloed Vendor Handoffs', subtitle: 'Clear RACI, DevOps pods, and SIAM integration across {{geo}}',
+        bullets: ['Before vs. After: Transition from reactive ticket-takers to outcome-owned DevOps pods', 'Unified SIAM Layer: Single pane of glass coordinating internal teams and remaining vendors', 'Demand Management: Elastic capacity flex (±15%) to absorb peak release cycles'],
+        kpis: [{ label: 'Pod Autonomy', value: 'End-to-End' }, { label: 'Flex Capacity', value: '±15%' }],
+        chips: ['Before/After Service Tiers', 'RACI Matrix', 'SIAM Integration', 'Product-Aligned Pods']
+      },
+      { id: 'C3', stage: 'C', title: 'Accelerators & Differentiators', reuse: 'E', coreFor: ALL_CODES, optFor: [],
+        actionTitle: 'Six Battle-Tested {{org}} IP Accelerators Cut Delivery Time by 35%', subtitle: 'Pre-built automation assets deployed at zero extra license cost for {{client}}',
+        bullets: ['CodeMiner AI: Automated legacy code & documentation reverse-engineering for fast KT', 'AutoHeal AIOps: Self-healing L1/L2 incident resolution engine reducing tickets by 40%', 'CloudForge Blueprints: Terraform/IaC landing zones cutting cloud setup from weeks to days'],
+        kpis: [{ label: 'Named IP Tools', value: '6 Assets' }, { label: 'KT Acceleration', value: '-40% Time' }],
+        chips: ['Named IP Accelerators', 'Zero-License Value-Add', 'AIOps Self-Healing', 'Automated Testing Suite']
+      },
+      { id: 'C4', stage: 'C', title: 'AI & Productivity', reuse: 'S', coreFor: ALL_CODES, optFor: [],
+        actionTitle: 'Agentic AI & GenAI SDLC Glide Path Commits 25–30% Productivity Gain', subtitle: 'Responsible AI guardrails paired with contractually backed Year 1–3 savings',
+        bullets: ['GenAI SDLC Copilots: 30% faster code generation, unit testing, and PR reviews', 'Agentic AIOps: Autonomous root-cause analysis and L1 ticket deflection', 'Responsible AI Guardrails: Zero data retention, PII redaction, and human-in-the-loop'],
+        kpis: [{ label: 'SDLC Speedup', value: '+30%' }, { label: 'L1 Deflection', value: '45%' }, { label: 'AI Governance', value: 'Zero-Leak' }],
+        chips: ['Agentic AI / AIOps Glide Path', 'GenAI Coding Copilots', 'Responsible AI Guardrails', 'Gain-Share Productivity']
+      },
+      { id: 'C5', stage: 'C', title: 'Security & Compliance', reuse: 'E', coreFor: ['RFI','RFP','VC','NL'], optFor: ['Orl','NN','UC'],
+        actionTitle: 'Zero-Trust Security, ISO 27001/SOC 2 & Full {{geo}} Data Residency', subtitle: 'Built-in DevSecOps and BCP/DR assurance meeting CISO standards',
+        bullets: ['Certifications: ISO 27001, SOC 2 Type II, GDPR, and {{industry}} regulatory compliance', 'DevSecOps Pipeline: Automated SAST/DAST vulnerability scanning on every commit', 'BCP & DR: Multi-region geo-redundant delivery centers with <2hr RTO'],
+        kpis: [{ label: 'Compliance', value: 'ISO / SOC2' }, { label: 'Target RTO', value: '<2 Hours' }],
+        chips: ['DevSecOps / ISO 27001 / SOC2', 'Data Residency Controls', 'BCP/DR Geo-Redundancy', 'AI Data-Leakage Shield']
+      },
+      { id: 'C6', stage: 'C', title: 'Quality & Engineering', reuse: 'E', coreFor: ['RFP','VC'], optFor: ['RFI','Orl','NL','NN','UC'],
+        actionTitle: 'Shift-Left QA & 3-Strike Defect Discipline Drive >80% Defect Reduction', subtitle: 'Automated CI/CD quality gates and continuous engineering excellence',
+        bullets: ['85%+ automated regression coverage integrated directly into CI/CD pipelines', '3-Strike Quality Policy: RCA & coaching → peer gate → structured role realignment', 'Strict Definition of Done (DoD) enforcing security, performance, and accessibility'],
+        kpis: [{ label: 'Test Automation', value: '85%+' }, { label: 'Defect Leakage', value: '<1.5%' }],
+        chips: ['Shift-Left Test Automation', '3-Strike Quality Discipline', 'CI/CD Quality Gates', 'Zero-Defect Release DoD']
+      },
+
+      // D. DELIVERY MODEL (7)
+      { id: 'D1', stage: 'D', title: 'Team Structure', reuse: 'S', coreFor: ['RFP','Orl','VC','NN'], optFor: ['RFI','NL','UC'],
+        actionTitle: 'Right-Shored Onsite–Offshore Pyramid Balances Seniority & Cost Efficiency', subtitle: 'Dedicated delivery pods with committed leadership and optimal location mix',
+        bullets: ['Onsite Core (15%): Client-facing Delivery Director, Chief Architect & Transition Leads', 'Offshore Scale (85%): Specialized full-stack, DevOps, SRE, and QA engineering pods', 'Strategic Investment: Dedicated delivery governance layer ensuring zero management drag'],
+        kpis: [{ label: 'Onsite / Offshore', value: '15% / 85%' }, { label: 'Lead Retention', value: '96%' }],
+        chips: ['Onsite-Nearshore-Offshore Pyramid', 'Dedicated Delivery Pods', 'Unbilled Governance Layer', 'Named Executive Sponsor']
+      },
+      { id: 'D2', stage: 'D', title: 'Shift & Coverage Model', reuse: 'S', coreFor: ['RFP','VC'], optFor: ['Orl','NN'],
+        actionTitle: '24×7 Follow-the-Sun Coverage Guarantees Seamless Global Operations', subtitle: 'Zero-gap shift handoffs across {{geo}} and global delivery hubs',
+        bullets: ['3-Shift Follow-the-Sun: Overlapping 30-min structured handoff windows across time zones', 'Tiered L1/L2/L3 SRE Escalation: 15-min Sev-1 response SLA with automated war-rooms', 'Weekend & Peak Release Coverage: Pre-scheduled release engineering support'],
+        kpis: [{ label: 'Coverage', value: '24×7×365' }, { label: 'Sev-1 Response', value: '<15 Mins' }],
+        chips: ['24×7 Follow-the-Sun Matrix', 'Structured Handoff Protocol', 'Sev-1 War-Room SLA', 'Peak Release Coverage']
+      },
+      { id: 'D3', stage: 'D', title: 'KPIs, SLAs, OLAs, XLAs', reuse: 'S', coreFor: ['RFP','Orl','VC','NN'], optFor: ['RFI','NL','UC'],
+        actionTitle: 'Outcome-Backed SLAs & Experience XLAs with Fee-at-Risk Accountability', subtitle: 'Measuring what actually matters to {{client}} end-users and business leaders',
+        bullets: ['Operational SLAs: 99.9% uptime, 50% MTTR reduction, <5 monthly defects', 'Experience XLAs: End-user satisfaction (CSAT >4.6/5) and first-contact resolution >85%', 'Commercial Skin-in-the-Game: 5–10% fee-at-risk tied to quarterly SLA/XLA attainment'],
+        kpis: [{ label: 'Fee-at-Risk', value: '5–10%' }, { label: 'Target XLA', value: '4.6 / 5.0' }],
+        chips: ['Fee-at-Risk SLA/OLA/XLA Table', 'End-User XLA Metrics', 'Earn-Back Mechanism', 'Real-Time KPI Dashboard']
+      },
+      { id: 'D5', stage: 'D', title: 'Key Personnel', reuse: 'C', coreFor: ['Orl'], optFor: ['RFP','VC','NN'],
+        actionTitle: 'Meet Your Committed A-Team: 100% Named, Pre-Vetted & Locked at Award', subtitle: 'Zero bait-and-switch — seasoned {{industry}} leaders dedicated to {{client}}',
+        bullets: ['Delivery Director ({{presenter}}): 18+ yrs leading $15M+ consolidations & cloud turns', 'Chief Solution Architect: Certified AWS/Azure/AI architect with 12+ enterprise migrations', 'Transition Lead: Executed 8 zero-disruption vendor takeovers across Tier-1 incumbents'],
+        kpis: [{ label: 'Avg Experience', value: '15+ Yrs' }, { label: 'Commitment', value: '100% Named' }],
+        chips: ['Named Delivery Director', 'Chief Architect Bio', 'Transition Lead Track Record', 'Key-Person Lock-In Clause']
+      },
+      { id: 'D6', stage: 'D', title: 'Resourcing & Academy', reuse: 'S', coreFor: ['RFP','VC'], optFor: ['RFI','Orl','NL','NN','UC'],
+        actionTitle: 'Predictive Talent Bench & 60–70% Match Upskilling Academy Eliminate Ramp Lag', subtitle: 'Pre-vetted Day-1 availability backed by continuous skill assessments',
+        bullets: ['Pre-Vetted Quality Gate: Every candidate screened by Delivery Leads before client review', '60–70% Skill-Match Upskilling Model: Rapid 30-day bootcamp closes niche skill gaps', 'Continuous Skill Assessments: Quarterly certification paths in Cloud, AI, and {{industry}}'],
+        kpis: [{ label: 'Day-1 Ready', value: '80% Bench' }, { label: 'Upskill Ramp', value: '30 Days' }],
+        chips: ['Pre-Vetted Bench Waves', '60–70% Match Upskilling', 'Continuous Skill Assessments', 'Fulfilling Onsite Aspirations']
+      },
+      { id: 'D7', stage: 'D', title: 'Transition & Ramp-Up', reuse: 'S', coreFor: ['RFP','Orl','VC'], optFor: ['NN','UC'],
+        actionTitle: 'Tollgate-Verified 90-Day Transition Factory Guarantees Zero Disruption', subtitle: 'Discover → KT → Shadow → Reverse-Shadow → Steady State with SME Rebadging',
+        bullets: ['Days 1–30 (Discover & KT): Automated GenAI code discovery + selective incumbent SME rebadging', 'Days 31–60 (Shadow & Reverse-Shadow): Parallel runs with client-verified exit tollgates', 'Days 61–90 (Cutover & Steady State): Full SLA ownership with zero Sev-1 incidents'],
+        kpis: [{ label: 'Transition', value: '90 Days' }, { label: 'Tollgates', value: '5 Verified' }, { label: 'Disruption', value: 'Zero' }],
+        chips: ['90-Day Tollgate KT Gantt', 'Selective SME Rebadging', 'Hostile Incumbent Shield', 'Zero Transition Cost'],
+        defaultDataset: 'pyramid'
+      },
+      { id: 'D8', stage: 'D', title: 'Roadmap & Quick Wins', reuse: 'C', coreFor: ['RFP','Orl','VC','NN','UC'], optFor: ['NL'],
+        actionTitle: 'Tangible 30-60-90 Day Quick Wins Build Immediate Executive Momentum', subtitle: 'Delivering measurable operational relief within the first quarter',
+        bullets: ['Day 30: Unified governance live, incident backlog triaged, top 10 recurring defects fixed', 'Day 60: AIOps auto-routing deployed; MTTR reduced by 25%+', 'Day 90: Full steady-state takeover complete; Phase-1 cloud/AI modernization kicked off'],
+        kpis: [{ label: 'Day-30 Win', value: 'Top 10 Bugs' }, { label: 'Day-90 Win', value: '-25% MTTR' }],
+        chips: ['30-60-90 Quick Wins', 'Early Backlog Burn-Down', 'Executive Steering Gates', 'Self-Funding Milestone']
+      },
+
+      // E. PROOF (7)
+      { id: 'E1', stage: 'E', title: 'About Us (One Slide)', reuse: 'E', coreFor: ['RFI','NL'], optFor: ['RFP','Orl','VC'],
+        actionTitle: '{{org}}: Global Scale with Challenger Agility & Deep {{industry}} Roots', subtitle: 'Dated 1-slide corporate snapshot — financial stability, reach, and USP',
+        bullets: ['Global Footprint: Delivery hubs across North America, UK/Europe, and APAC', 'Financial Strength: Debt-free growth trajectory with 94%+ multi-year client retention', 'Core USP: Senior leadership access paired with Tier-1 engineering accelerators'],
+        kpis: [{ label: 'Client Retention', value: '94%+' }, { label: 'Global Hubs', value: '12+ Geos' }],
+        chips: ['1-Slide Corp Snapshot', 'Financial Stability', 'Global Delivery Footprint', 'Challenger Agility USP']
+      },
+      { id: 'E2', stage: 'E', title: 'Major Logos', reuse: 'E', coreFor: ['RFI','NL'], optFor: ['RFP'],
+        actionTitle: 'Trusted by Fortune 500 Leaders Across {{industry}} & {{geo}}', subtitle: 'Long-term strategic partnerships spanning 5–10+ years',
+        bullets: ['Energy & Industrials: Global Energy Majors, Regional Grid Leaders, Tier-1 Utilities', 'Tech & Telecom: Global Networking Leaders, Tier-1 Telecom Carriers, Cloud Platforms', 'BFSI & Retail: Top-10 Global Banks, European Insurers, Omnichannel Retailers'],
+        kpis: [{ label: 'Fortune 500', value: '45+ Clients' }, { label: 'Avg Tenure', value: '6.5 Years' }],
+        chips: ['Marquee Global Logos', 'Regional Peer Logos', 'Multi-Year Tenure Proof', 'Referenceable Accounts']
+      },
+      { id: 'E3', stage: 'E', title: 'Service Lines', reuse: 'E', coreFor: ['RFI','NL','UC'], optFor: ['RFP','VC'],
+        actionTitle: 'End-to-End Service Line Depth: ESAAS, Advanced Engineering & AMS', subtitle: 'Pull-through capabilities ready to scale across {{client}}\'s enterprise',
+        bullets: ['ESAAS: Oracle, SAP S/4HANA, Salesforce, and ServiceNow transformation', 'AES (Advanced Engineering): Cloud-native microservices, Data, and Agentic AI', 'AMS (Managed Services): 24×7 AIOps, L2/L3 SRE, and application modernization'],
+        kpis: [{ label: 'Core Lines', value: 'ESAAS/AES/AMS' }, { label: 'AI Practice', value: '300+ Experts' }],
+        chips: ['ESAAS (SAP/Oracle/SFDC)', 'Advanced Engineering (AES)', 'AIOps Managed Services (AMS)', 'Cross-Sell Flagships']
+      },
+      { id: 'E4', stage: 'E', title: 'Domain & Tech Creds', reuse: 'E', coreFor: ['RFI','RFP','NL'], optFor: ['Orl','VC','NN','UC'],
+        actionTitle: '1,200+ Certified Specialists & Proven {{industry}} Delivery Scale', subtitle: 'Audited certifications across Cloud, GenAI, Salesforce, Microsoft, and Pega',
+        bullets: ['420+ AWS & Microsoft Azure Certified Cloud Architects and DevOps Engineers', '310+ GenAI, Nvidia, and Data Engineering specialists delivering production AI', '280+ Salesforce, SAP, and Pega certified consultants across 150+ implementations'],
+        kpis: [{ label: 'Certified Talent', value: '1,200+' }, { label: 'Domain Projects', value: '150+' }],
+        chips: ['Certified Talent Counts', 'Hyperscaler Implementations', 'Domain Credentials', 'Audit-Ready Headcount'],
+        defaultDataset: 'certs'
+      },
+      { id: 'E5', stage: 'E', title: 'Partnerships', reuse: 'E', coreFor: ['RFI','NL','UC'], optFor: ['RFP','NN'],
+        actionTitle: 'Premier Ecosystem Partnerships Unlock Co-Funding & Joint Accelerators', subtitle: 'Strategic tier alliances with Microsoft, AWS, Google, Salesforce, Oracle & Nvidia',
+        bullets: ['Premier / Gold Partner status unlocking hyperscaler migration funding credits', 'Joint Go-To-Market accelerators for rapid PoCs and sandbox deployments', 'Direct escalation channels with partner engineering teams for complex issues'],
+        kpis: [{ label: 'Partner Tier', value: 'Premier' }, { label: 'Co-Funding', value: 'Eligible' }],
+        chips: ['Hyperscaler Partner Tiers', 'Migration Co-Funding Credits', 'Joint AI Accelerators', 'Direct Escalation Channels']
+      },
+      { id: 'E6', stage: 'E', title: 'Case Studies', reuse: 'S', coreFor: ALL_CODES, optFor: [],
+        actionTitle: 'Proven Outcomes: $6.8M+ Vendor Consolidations & 50% MTTR Turnarounds', subtitle: 'Outcome-led STAR proof points mirroring {{client}}\'s exact challenge',
+        bullets: ['Global Energy Major (Client A): Cut MTTR 50%, halved backlog, dropped defects 25→<5; scaled to 65% Dev ownership', 'Global Tech Leader (Client B): Consolidated 3 Tier-1 incumbents ($3.5M/yr), hit 2.5-yr KPIs in Yr 1, won $15M follow-on', 'Multi-Vendor Takeover: Zero-disruption transition across 5 Tier-1 Legacy Incumbent Vendors'],
+        kpis: [{ label: 'MTTR / Backlog', value: '-50%' }, { label: 'Follow-On Won', value: '$15M' }, { label: 'KPI Velocity', value: '2.5x' }],
+        chips: ['STAR Case Studies', 'Vendor Consolidation Proof', 'DevOps & Microservices ROI', 'Referenceable Outcomes']
+      },
+      { id: 'E7', stage: 'E', title: 'References & Awards', reuse: 'E', coreFor: ['RFP','VC','NL'], optFor: ['RFI','Orl','NN','UC'],
+        actionTitle: 'Recognized by Analysts & Endorsed by Global CIO References', subtitle: 'Independent third-party validation and direct reference availability',
+        bullets: ['Named Leader / Major Contender in Cloud & AI Managed Services assessments', 'Direct CIO/VP reference calls available for {{client}} evaluation panel', '94% client renewal rate and 4.8/5.0 executive sponsor satisfaction'],
+        kpis: [{ label: 'Analyst Rank', value: 'Leader' }, { label: 'Renewal Rate', value: '94%' }],
+        chips: ['CIO Reference Quotes', 'Analyst Rankings', 'Industry Awards', 'Live Reference Calls']
+      },
+
+      // F. PLAN, RISK & GOVERNANCE (4)
+      { id: 'F1', stage: 'F', title: 'Governance & Escalation', reuse: 'S', coreFor: ['RFP','Orl','VC','NN'], optFor: ['RFI','UC'],
+        actionTitle: '3-Tier Governance Architecture Ensures Transparency & Rapid Escalation', subtitle: 'Operational, Tactical, and Executive Steering forums with clear decision rights',
+        bullets: ['Operational (Daily/Weekly): Site-coordinator syncs, SLA dashboards, sprint burndowns', 'Tactical (Monthly): Delivery review, KPI/XLA scorecard, risk & capacity forecasting', 'Strategic (Quarterly QBR): Executive sponsors, ROI realization, innovation roadmap'],
+        kpis: [{ label: 'Gov Tiers', value: '3-Tier' }, { label: 'Exec Sponsor', value: 'Named VP' }],
+        chips: ['3-Tier Governance (Ops/Tact/Exec)', 'SIAM Escalation Matrix', 'Executive Steering Committee', 'Automated SLA Dashboards']
+      },
+      { id: 'F2', stage: 'F', title: 'Risks & Dependencies', reuse: 'S', coreFor: ['RFP','Orl','VC','NN'], optFor: ['RFI','UC'],
+        actionTitle: 'Proactive RAID Mitigation Neutralizes Transition & Delivery Risks Upfront', subtitle: 'Transparent risk register with named owners and early-warning triggers',
+        bullets: ['Hostile Incumbent KT Resistance → Mitigated via GenAI code discovery & SME rebadging', 'Niche Skill Bottlenecks → Mitigated via 60–70% match upskilling & pre-vetted bench', 'Scope Creep / Margin Erosion → Mitigated via clear assumptions & monthly change board'],
+        kpis: [{ label: 'Top Risks', value: 'Mitigated' }, { label: 'Early Alerts', value: 'Automated' }],
+        chips: ['Top RAID Matrix', 'Hostile Incumbent Countermeasures', 'Client Dependency Tracker', 'Early-Warning Triggers']
+      },
+      { id: 'F3', stage: 'F', title: 'Change Management', reuse: 'S', coreFor: ['VC'], optFor: ['RFP','Orl','NN'],
+        actionTitle: 'Structured OCM Drives Smooth User Adoption & Zero Cultural Friction', subtitle: 'Stakeholder comms, role-based training, and adoption KPIs for {{client}}',
+        bullets: ['Stakeholder Impact Mapping: Tailored comms for IT ops, business users, and rebadged staff', 'Champion Network: Early adopters embedded in each BU to accelerate DevOps/AI adoption', 'Adoption Tracking: Bi-weekly pulse surveys and XLA feedback loops'],
+        kpis: [{ label: 'Target Adoption', value: '90%+ in 60d' }, { label: 'OCM Lead', value: 'Dedicated' }],
+        chips: ['OCM & Adoption Plan', 'Rebadged Staff Onboarding', 'Stakeholder Comms Cadence', 'Adoption Pulse KPIs']
+      },
+      { id: 'F4', stage: 'F', title: 'Future Roadmap', reuse: 'S', coreFor: ['RFP','VC','NN','UC'], optFor: ['RFI','Orl','NL'],
+        actionTitle: '1–3 Year Continuous Innovation Roadmap Evolves {{client}} Beyond Run-State', subtitle: 'Structured horizon plan from stabilization to autonomous AI operations',
+        bullets: ['Horizon 1 (Months 1–6): Consolidate, stabilize SLAs, and capture quick-win savings', 'Horizon 2 (Months 7–18): Cloud-native microservices, Agentic AIOps, and 50% automation', 'Horizon 3 (Months 19–36): Autonomous enterprise operations and continuous value co-creation'],
+        kpis: [{ label: 'Horizon', value: '3 Years' }, { label: 'Innovation Pool', value: 'Built-In' }],
+        chips: ['3-Horizon Roadmap', 'Continuous Improvement Backlog', 'Autonomous AI Vision', 'Joint Innovation Lab']
+      },
+
+      // G. COMMERCIALS & CLOSE (5)
+      { id: 'G1', stage: 'G', title: 'Business Case, ROI, TCO', reuse: 'C', coreFor: ['VC','NN','UC'], optFor: ['RFI','RFP','Orl','NL'],
+        actionTitle: 'Self-Funding Business Case Delivers {{savings}} & <12-Month Payback', subtitle: '3-Year Total Cost of Ownership (TCO) bridge proving positive CFO NPV',
+        bullets: ['Year 1 Run-Rate Savings: Immediate 18–22% reduction via consolidation & right-shoring', 'Year 2–3 AI Glide Path: Additional 10–12% productivity lift via Agentic AIOps', 'Zero Transition Cost: {{org}} absorbs KT investment to accelerate positive cash flow'],
+        kpis: [{ label: '3-Yr TCO Cut', value: '24–30%' }, { label: 'Payback', value: '<12 Mos' }, { label: 'Transition Fee', value: '$0' }],
+        chips: ['3-Year TCO & ROI Bridge', 'Zero Transition Cost', 'Self-Funding Modernization', 'CFO NPV Sensitivity'],
+        defaultDataset: 'tco'
+      },
+      { id: 'G2', stage: 'G', title: 'Commercial Options', reuse: 'C', coreFor: ['RFP','Orl','VC','NN','UC'], optFor: ['RFI'],
+        actionTitle: 'Flexible Commercial Models Aligned to {{client}}\'s Risk & Budget Profile', subtitle: 'Transparent options across Managed Services, Fixed-Price, and Outcome/Gain-Share',
+        bullets: ['Option A (Recommended — Managed Services): Predictable monthly fee + committed YoY AI savings', 'Option B (Outcome / Gain-Share): Lower base fee + shared upside tied to SLA/XLA & TCO targets', 'Option C (Flex T&M Pods): Rate-card agility with volume rebates for evolving discovery scopes'],
+        kpis: [{ label: 'Deal Value', value: '{{tcv}}' }, { label: 'Validity', value: '90 Days' }],
+        chips: ['Pricing Options Table', 'Managed Services vs T&M', 'Outcome / Gain-Share Model', 'Volume Rebate Tiers']
+      },
+      { id: 'G3', stage: 'G', title: 'Why Us', reuse: 'S', coreFor: ALL_CODES, optFor: [],
+        actionTitle: 'Why {{org}} Is the Lowest-Risk, Highest-ROI Partner for {{client}}', subtitle: 'Synthesizing our locked win themes, named leadership, and audited proof',
+        bullets: ['Proven Playbook: Track record of zero-disruption consolidations and 50% MTTR turnarounds', 'Commercial Skin-in-the-Game: Zero transition fee, fee-at-risk XLAs, and committed AI glide path', 'Committed A-Team: 100% named senior leaders invested in {{client}}\'s long-term success'],
+        kpis: [{ label: 'Risk Profile', value: 'Lowest' }, { label: 'ROI Certainty', value: 'Warranted' }],
+        chips: ['3–4 Tailored Win Themes', 'Named A-Team Commitment', 'Zero-Disruption Guarantee', 'Audited Proof Summary']
+      },
+      { id: 'G4', stage: 'G', title: 'Next Steps', reuse: 'S', coreFor: ['RFI','VC','NL','NN','UC'], optFor: ['RFP','Orl'],
+        actionTitle: 'Proposed Mutual Action Plan to Mobilize {{program}}', subtitle: 'Clear owners, target dates, and immediate next milestones',
+        bullets: ['Week 1: Executive Q&A, architecture deep-dive, and live AI accelerator demo', 'Week 2: Reference calls with peer {{industry}} CIOs & commercial BAFO alignment', 'Week 3–4: SOW sign-off and Day-1 Transition Kickoff with {{presenter}}'],
+        kpis: [{ label: 'Target Kickoff', value: '30 Days' }, { label: 'Immediate Ask', value: 'Workshop' }],
+        chips: ['Mutual Action Plan', 'Live Demo & Reference Calls', 'BAFO & SOW Timeline', 'Day-1 Mobilization Ask']
+      },
+      { id: 'G5', stage: 'G', title: 'Appendix & Compliance', reuse: 'S', coreFor: ['RFP'], optFor: ['RFI','Orl','VC','NN'],
+        actionTitle: '100% RFP Compliance Matrix, Detailed CVs & MSA Readiness', subtitle: 'Audit-ready supporting documentation for procurement & legal review',
+        bullets: ['Full clause-by-clause RFP compliance matrix with zero critical deviations', 'Detailed resumes & certifications for all named key personnel', 'ESG, DEI, ISO 27001, SOC 2 Type II certificates, and standard MSA redlines'],
+        kpis: [{ label: 'Compliance', value: '100%' }, { label: 'ESG / Legal', value: 'Verified' }],
+        chips: ['RFP Compliance Matrix', 'Key Personnel CVs', 'ESG & DEI Credentials', 'MSA & Legal Terms']
+      }
+    ];
+
+    // =========================================================
+    // 2. APPLICATION STATE
+    // =========================================================
+    const state = {
+      step: 1,
+      pursuitCode: 'VC',
+      vars: {
+        client: 'ABCD Energy',
+        org: 'EFGH Consulting',
+        program: 'Next-Gen Cloud & AI Managed Services Consolidation',
+        industry: 'Energy & Utilities',
+        tcv: '$15M / 3 Years',
+        savings: '24% TCO Reduction & 50% MTTR Cut',
+        geo: 'UK & Europe',
+        date: 'December 2026',
+        presenter: 'Alex Morgan, VP Delivery'
+      },
+      winThemes: [],
+      pitfallDefused: false,
+      themeId: 'light',
+      density: 'executive',
+      firmTone: 'Pyramid Executive',
+      selectedSlides: new Set(),
+      activeSlideId: 'A1',
+      centerTab: 'options',
+      slidesData: {}, // customized per slideId
+      openStages: new Set(['A', 'B', 'C', 'D', 'E', 'F', 'G']),
+      badges: {
+        pursuit: false,
+        winThemes: false,
+        data: false,
+        pitfall: false,
+        exported: false
+      },
+      xp: 50,
+      lastAiUndo: null,
+      activeChartInstance: null
+    };
+
+    // =========================================================
+    // 3. INITIALIZATION & HELPERS
+    // =========================================================
+    function init() {
+      loadAiSettings();
+      selectPursuit('VC', true);
+      try { const saved = localStorage.getItem(STORAGE_KEY); if (saved) hydrateProject(JSON.parse(saved)); } catch (e) {}
+      syncVarInputs();
+      renderPursuitGrid();
+      renderThemeCards();
+      renderDbPresets();
+      if (document.getElementById('firmToneSelect')) document.getElementById('firmToneSelect').value = state.firmTone;
+      goToStep(1);
+      updateGamificationHUD();
+      lucide.createIcons();
+    }
+
+    function interp(str) {
+      if (!str) return '';
+      return str
+        .replace(/\{\{client\}\}/g, state.vars.client || 'Client')
+        .replace(/\{\{org\}\}/g, state.vars.org || 'Our Firm')
+        .replace(/\{\{program\}\}/g, state.vars.program || 'Transformation Program')
+        .replace(/\{\{industry\}\}/g, state.vars.industry || 'Enterprise')
+        .replace(/\{\{tcv\}\}/g, state.vars.tcv || '$10M / 3 Yrs')
+        .replace(/\{\{savings\}\}/g, state.vars.savings || '25% TCO Reduction')
+        .replace(/\{\{geo\}\}/g, state.vars.geo || 'Global')
+        .replace(/\{\{date\}\}/g, state.vars.date || '2026')
+        .replace(/\{\{presenter\}\}/g, state.vars.presenter || 'Delivery Lead');
+    }
+
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      document.getElementById('toastMsg').textContent = msg;
+      t.classList.remove('hidden');
+      t.classList.add('flex');
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => {
+        t.classList.add('hidden');
+        t.classList.remove('flex');
+      }, 2800);
+    }
+
+    function unlockBadge(key, xpGain, label) {
+      if (!state.badges[key]) {
+        state.badges[key] = true;
+        state.xp += xpGain;
+        showToast(`Badge Unlocked: ${label} (+${xpGain} XP)`);
+        updateGamificationHUD();
+      }
+    }
+
+    function getPursuit() {
+      return PURSUITS.find(p => p.code === state.pursuitCode) || PURSUITS[0];
+    }
+
+    function initSlidesDataForPursuit(pursuitCode) {
+      state.selectedSlides = new Set();
+      SLIDES_BLUEPRINT.forEach(bp => {
+        if (bp.coreFor.includes(pursuitCode)) {
+          state.selectedSlides.add(bp.id);
+        }
+        if (!state.slidesData[bp.id]) {
+          let initialDataset = null;
+          if (bp.defaultDataset) {
+            const ds = DB_DATASETS.find(d => d.id === bp.defaultDataset);
+            if (ds) {
+              initialDataset = {
+                headers: [...ds.headers],
+                rows: ds.rows.map(r => [...r]),
+                vizMode: ds.vizMode
+              };
+            }
+          }
+          state.slidesData[bp.id] = {
+            actionTitle: bp.actionTitle,
+            subtitle: bp.subtitle,
+            bullets: [...bp.bullets],
+            kpis: bp.kpis.map(k => ({ ...k })),
+            activeChips: new Set(),
+            data: initialDataset,
+            aiEnhanced: false
+          };
+        }
+      });
+      syncWinThemesToSlides();
+    }
+
+    function syncWinThemesToSlides() {
+      const activeWts = state.winThemes.filter(w => w.active);
+      if (state.slidesData['A4']) {
+        state.slidesData['A4'].bullets = activeWts.map(w => `${w.id} — ${w.title}: ${w.desc}`);
+      }
+      if (state.slidesData['G3'] && activeWts.length) {
+        state.slidesData['G3'].bullets = activeWts.map(w => `${w.title}: ${w.desc}`);
+      }
+    }
+
+    // =========================================================
+    // 4. STEP NAVIGATION & GAMIFICATION HUD
+    // =========================================================
+    function goToStep(stepNum) {
+      state.step = stepNum;
+      [1, 2, 3, 4].forEach(n => {
+        document.getElementById(`step${n}View`).classList.toggle('hidden', n !== stepNum);
+        const tab = document.getElementById(`stepTab${n}`);
+        const numBadge = tab.querySelector('span');
+        if (n === stepNum) {
+          tab.className = 'step-tab flex-1 flex items-center justify-center gap-2 px-3 py-2 rounded-xl text-xs sm:text-sm font-bold bg-blue-600 text-white shadow-sm transition whitespace-nowrap';
+          numBadge.className = 'w-5 h-5 rounded-full flex items-center justify-center text-[11px] font-bold bg-white text-blue-600';
+        } else if (n < stepNum) {
+          tab.className = 'step-tab flex-1 flex items-center justify-center gap-2 px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-emerald-50 text-emerald-700 hover:bg-emerald-100 transition whitespace-nowrap';
+          numBadge.className = 'w-5 h-5 rounded-full flex items-center justify-center text-[11px] font-bold bg-emerald-600 text-white';
+        } else {
+          tab.className = 'step-tab flex-1 flex items-center justify-center gap-2 px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold text-slate-600 hover:bg-slate-200/70 transition whitespace-nowrap';
+          numBadge.className = 'w-5 h-5 rounded-full flex items-center justify-center text-[11px] font-bold bg-slate-200 text-slate-600';
+        }
+      });
+
+      if (stepNum === 2) {
+        renderWinThemesStep();
+        unlockBadge('pursuit', 100, 'Pursuit Locked');
+      } else if (stepNum === 3) {
+        renderThemeCards();
+        updateDensityButtons();
+        if (state.winThemes.filter(w => w.active).length >= 3) {
+          unlockBadge('winThemes', 150, 'Win-Theme Strategist');
+        }
+      } else if (stepNum === 4) {
+        renderStageAccordion();
+        renderActiveSlide();
+      }
+      updateGamificationHUD();
+      lucide.createIcons();
+    }
+
+    function updateGamificationHUD() {
+      const p = getPursuit();
+      document.getElementById('activePursuitPill').textContent = `${state.vars.client || 'Untitled Client'} • ${p.code} (${p.name.split('(')[0].trim()})`;
+
+      // Readiness calculation
+      let score = 15;
+      if (state.vars.client && state.vars.program) score += 20;
+      const activeWts = state.winThemes.filter(w => w.active).length;
+      score += Math.min(3, activeWts) * 10; // up to 30
+      if (state.pitfallDefused) score += 10;
+      if (state.step >= 3) score += 10;
+      if (state.badges.data) score += 10;
+      if (state.badges.exported) score += 5;
+      score = Math.min(100, score);
+
+      document.getElementById('readinessRing').setAttribute('stroke-dasharray', `${score}, 100`);
+      document.getElementById('readinessPct').textContent = `${score}%`;
+      document.getElementById('readinessLabel').textContent = score >= 85 ? 'Boardroom Ready' : score >= 60 ? 'Strong Draft' : 'In Progress';
+
+      // Win Theme Weaver
+      const dots = document.getElementById('wtWeaverDots').querySelectorAll('span.w-2\\.5');
+      dots.forEach((d, idx) => {
+        d.className = `w-2.5 h-2.5 rounded-full ${idx < activeWts ? 'bg-blue-600' : 'bg-slate-300'}`;
+      });
+      document.getElementById('wtWeaverText').textContent = `${Math.min(3, activeWts)}/3`;
+
+      // XP & Badges
+      const unlockedCount = Object.values(state.badges).filter(Boolean).length;
+      document.getElementById('xpCounter').textContent = `${state.xp} XP • ${unlockedCount}/5`;
+
+      // Red-Team Alert
+      const checksLeft = (state.pitfallDefused ? 0 : 1) + (state.selectedSlides.has('A3') ? 0 : 1);
+      const rtBtn = document.getElementById('redTeamBtn');
+      const rtShort = document.getElementById('redTeamShort');
+      if (checksLeft === 0) {
+        rtBtn.className = 'flex items-center gap-1.5 text-xs font-semibold px-2.5 py-1 rounded-xl bg-emerald-50 text-emerald-700 border border-emerald-200 hover:bg-emerald-100 transition';
+        rtShort.textContent = 'Red-Team: Passed';
+      } else {
+        rtBtn.className = 'flex items-center gap-1.5 text-xs font-semibold px-2.5 py-1 rounded-xl bg-rose-50 text-rose-700 border border-rose-200 hover:bg-rose-100 transition';
+        rtShort.textContent = `Red-Team: ${checksLeft} Alert${checksLeft > 1 ? 's' : ''}`;
+      }
+    }
+
+    function showRedTeamAlert() {
+      const p = getPursuit();
+      const msg = state.pitfallDefused
+        ? `Red-Team Check: #1 Pitfall is defused! Remember to review Slide A3 (Executive Summary) LAST before exporting.`
+        : `Red-Team Alert: Go to Step 2 and click "Defuse #1 Pitfall" (${p.pitfall}) to protect your deal.`;
+      showToast(msg);
+    }
+
+    function toggleBadgesModal() {
+      const modal = document.getElementById('badgesModal');
+      const isHidden = modal.classList.contains('hidden');
+      if (isHidden) {
+        const badgeDefs = [
+          { key: 'pursuit', name: 'Pursuit Locked', desc: 'Selected proposal archetype & deal variables', xp: 100 },
+          { key: 'winThemes', name: 'Win-Theme Strategist', desc: 'Locked 3 proof-backed Win Themes', xp: 150 },
+          { key: 'pitfall', name: 'Pitfall Defuser', desc: 'Injected #1 deal-killing pitfall countermeasure', xp: 120 },
+          { key: 'data', name: 'Data-Driven Storyteller', desc: 'Attached live Excel/DB chart or table to a slide', xp: 150 },
+          { key: 'exported', name: 'Boardroom Ready', desc: 'Exported executive 16:9 PowerPoint (.pptx)', xp: 200 }
+        ];
+        document.getElementById('badgesList').innerHTML = badgeDefs.map(b => {
+          const unlocked = state.badges[b.key];
+          return `
+            <div class="flex items-center justify-between p-3 rounded-xl border ${unlocked ? 'bg-amber-50/70 border-amber-200' : 'bg-slate-50 border-slate-200 opacity-60'}">
+              <div class="flex items-center gap-3">
+                <div class="w-8 h-8 rounded-lg ${unlocked ? 'bg-amber-500 text-white' : 'bg-slate-200 text-slate-500'} flex items-center justify-center">
+                  <i data-lucide="${unlocked ? 'check' : 'lock'}" class="w-4 h-4"></i>
+                </div>
+                <div>
+                  <div class="font-bold text-sm text-slate-900">${b.name}</div>
+                  <div class="text-xs text-slate-500">${b.desc}</div>
+                </div>
+              </div>
+              <span class="text-xs font-extrabold ${unlocked ? 'text-amber-600' : 'text-slate-400'}">+${b.xp} XP</span>
+            </div>`;
+        }).join('');
+        modal.classList.remove('hidden');
+        lucide.createIcons();
+      } else {
+        modal.classList.add('hidden');
+      }
+    }
+
+    // =========================================================
+    // 5. STEP 1: PURSUIT & VARIABLES
+    // =========================================================
+    function renderPursuitGrid() {
+      const grid = document.getElementById('pursuitGrid');
+      grid.innerHTML = PURSUITS.map(p => {
+        const selected = p.code === state.pursuitCode;
+        return `
+          <button onclick="selectPursuit('${p.code}')" class="text-left p-4 rounded-2xl border-2 transition flex flex-col justify-between gap-2.5 ${selected ? 'border-blue-600 bg-blue-50/50 shadow-md ring-2 ring-blue-500/20' : 'border-slate-200 bg-white hover:border-blue-300 hover:shadow-sm'}">
+            <div class="flex items-start justify-between gap-2 w-full">
+              <span class="text-[11px] font-extrabold uppercase tracking-wider px-2 py-0.5 rounded-md ${p.badgeColor}">${p.code}</span>
+              ${selected ? '<span class="w-5 h-5 rounded-full bg-blue-600 text-white flex items-center justify-center"><i data-lucide="check" class="w-3 h-3"></i></span>' : ''}
+            </div>
+            <div>
+              <h3 class="font-display font-bold text-sm text-slate-900">${p.name}</h3>
+              <p class="text-xs text-slate-500 mt-1"><strong class="text-slate-700">Buyer:</strong> ${p.buyer}</p>
+              <p class="text-xs text-slate-500 mt-0.5"><strong class="text-slate-700">Goal:</strong> ${p.goal}</p>
+            </div>
+            <div class="pt-2 border-t border-slate-100 flex items-center justify-between text-[11px] font-semibold text-slate-500 w-full">
+              <span>● ${p.coreCount} Core</span>
+              <span>○ ${p.optCount} Optional</span>
+            </div>
+          </button>`;
+      }).join('');
+      lucide.createIcons();
+    }
+
+    function selectPursuit(code, silent = false) {
+      state.pursuitCode = code;
+      const p = getPursuit();
+      state.winThemes = p.winThemes.map(w => ({ ...w }));
+      state.pitfallDefused = false;
+      initSlidesDataForPursuit(code);
+      renderPursuitGrid();
+      updateGamificationHUD();
+      if (!silent) showToast(`Selected ${p.name} (${p.coreCount} Core slides auto-loaded)`);
+    }
+
+    function syncVarInputs() {
+      document.getElementById('varClient').value = state.vars.client;
+      document.getElementById('varOrg').value = state.vars.org;
+      document.getElementById('varProgram').value = state.vars.program;
+      document.getElementById('varIndustry').value = state.vars.industry;
+      document.getElementById('varTcv').value = state.vars.tcv;
+      document.getElementById('varSavings').value = state.vars.savings;
+      document.getElementById('varGeo').value = state.vars.geo;
+      document.getElementById('varDate').value = state.vars.date;
+      document.getElementById('varPresenter').value = state.vars.presenter;
+    }
+
+    function updateVar(key, val) {
+      state.vars[key] = val;
+      updateGamificationHUD();
+      autoSaveDraft();
+    }
+
+    function loadSampleDeal() {
+      state.vars = {
+        client: 'ABCD Energy',
+        org: 'EFGH Global Consulting',
+        program: 'Business Mobility & Cloud AIOps Vendor Consolidation',
+        industry: 'Energy & Utilities',
+        tcv: '$15M / 3 Years',
+        savings: '24% TCO Reduction & 50% MTTR Cut',
+        geo: 'UK & Europe',
+        date: 'December 2026',
+        presenter: 'Alex Morgan, VP Delivery'
+      };
+      syncVarInputs();
+      selectPursuit('VC', true);
+      showToast('Loaded Sample Enterprise Consolidation Deal!');
+    }
+
+    // =========================================================
+    // 6. STEP 2: WIN THEMES PLAYBOOK
+    // =========================================================
+    function renderWinThemesStep() {
+      const p = getPursuit();
+      document.getElementById('wtPursuitName').textContent = p.name;
+      document.getElementById('pitfallText').textContent = p.pitfall;
+
+      const list = document.getElementById('winThemesList');
+      list.innerHTML = state.winThemes.map((wt, idx) => `
+        <div class="rounded-2xl border-2 p-4 flex flex-col justify-between gap-3 transition ${wt.active ? 'border-blue-500 bg-white shadow-sm' : 'border-slate-200 bg-slate-50 opacity-70'}">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-extrabold px-2.5 py-0.5 rounded-md bg-blue-600 text-white">${wt.id}</span>
+            <label class="inline-flex items-center gap-1.5 cursor-pointer text-xs font-semibold text-slate-600">
+              <input type="checkbox" ${wt.active ? 'checked' : ''} onchange="toggleWinTheme(${idx})" class="rounded text-blue-600 focus:ring-blue-500" />
+              <span>Active</span>
+            </label>
+          </div>
+          <input type="text" value="${wt.title.replace(/"/g, '&quot;')}" oninput="editWinTheme(${idx}, 'title', this.value)" class="font-display font-bold text-sm text-slate-900 bg-transparent border-b border-transparent focus:border-blue-400 outline-none pb-1" />
+          <textarea rows="3" oninput="editWinTheme(${idx}, 'desc', this.value)" class="text-xs text-slate-600 bg-slate-50 rounded-xl p-2.5 border border-slate-200 focus:border-blue-400 outline-none resize-none">${wt.desc}</textarea>
+        </div>
+      `).join('');
+
+      const btn = document.getElementById('defusePitfallBtn');
+      const lbl = document.getElementById('defusePitfallLabel');
+      if (state.pitfallDefused) {
+        btn.className = 'shrink-0 inline-flex items-center gap-2 px-5 py-2.5 rounded-xl font-bold text-sm transition shadow-sm bg-emerald-600 text-white';
+        lbl.textContent = 'Pitfall Defused & Guardrail Active';
+      } else {
+        btn.className = 'shrink-0 inline-flex items-center gap-2 px-5 py-2.5 rounded-xl font-bold text-sm transition shadow-sm bg-rose-600 hover:bg-rose-700 text-white';
+        lbl.textContent = 'Defuse #1 Pitfall (+10% Readiness)';
+      }
+      lucide.createIcons();
+    }
+
+    function toggleWinTheme(idx) {
+      state.winThemes[idx].active = !state.winThemes[idx].active;
+      syncWinThemesToSlides();
+      renderWinThemesStep();
+      updateGamificationHUD();
+    }
+
+    function editWinTheme(idx, field, val) {
+      state.winThemes[idx][field] = val;
+      syncWinThemesToSlides();
+    }
+
+    function addCustomWinTheme() {
+      const title = document.getElementById('customWtTitle').value.trim();
+      const desc = document.getElementById('customWtDesc').value.trim();
+      if (!title || !desc) { showToast('Enter both a title and proof description'); return; }
+      state.winThemes.push({ id: `WT${state.winThemes.length + 1}`, title, desc, active: true });
+      document.getElementById('customWtTitle').value = '';
+      document.getElementById('customWtDesc').value = '';
+      syncWinThemesToSlides();
+      renderWinThemesStep();
+      updateGamificationHUD();
+      showToast('Added custom Win Theme!');
+    }
+
+    function toggleDefusePitfall() {
+      state.pitfallDefused = !state.pitfallDefused;
+      const p = getPursuit();
+      if (state.pitfallDefused) {
+        const guardrail = `Pitfall Countermeasure: Explicitly mitigates "${p.pitfall}"`;
+        ['A3', 'F2'].forEach(sid => {
+          if (state.slidesData[sid] && !state.slidesData[sid].bullets.includes(guardrail)) {
+            state.slidesData[sid].bullets.push(guardrail);
+          }
+        });
+        unlockBadge('pitfall', 120, 'Pitfall Defuser');
+      }
+      renderWinThemesStep();
+      updateGamificationHUD();
+    }
+
+    // =========================================================
+    // 7. STEP 3: VISUAL THEME SELECTOR
+    // =========================================================
+    function renderThemeCards() {
+      const grid = document.getElementById('themeCardsGrid');
+      grid.innerHTML = Object.values(THEMES).map(t => {
+        const sel = state.themeId === t.id;
+        return `
+          <div onclick="selectTheme('${t.id}')" class="cursor-pointer rounded-2xl border-2 overflow-hidden transition ${sel ? 'border-blue-600 shadow-lg ring-2 ring-blue-500/20' : 'border-slate-200 hover:border-blue-300 bg-white'}">
+            <!-- Mini Slide Preview -->
+            <div class="p-4 aspect-[16/9] flex flex-col justify-between" style="background:${t.bg}; color:${t.text};">
+              <div>
+                <div class="text-[9px] font-extrabold uppercase tracking-widest" style="color:${t.accent};">EXECUTIVE SUMMARY • ${t.tag}</div>
+                <div class="font-display font-extrabold text-sm mt-1 leading-snug" style="color:${t.header};">${interp('{{org}} Delivers {{savings}} for {{client}}')}</div>
+                <div class="w-8 h-0.5 mt-1.5" style="background:${t.accent};"></div>
+              </div>
+              <div class="grid grid-cols-3 gap-2 my-2">
+                <div class="p-2 rounded-lg" style="background:${t.kpiBg}; border:1px solid ${t.border};">
+                  <div class="text-xs font-extrabold" style="color:${t.accent};">-24%</div>
+                  <div class="text-[8px]" style="color:${t.muted};">3-Yr TCO</div>
+                </div>
+                <div class="p-2 rounded-lg" style="background:${t.kpiBg}; border:1px solid ${t.border};">
+                  <div class="text-xs font-extrabold" style="color:${t.accent2};">-50%</div>
+                  <div class="text-[8px]" style="color:${t.muted};">MTTR Cut</div>
+                </div>
+                <div class="p-2 rounded-lg" style="background:${t.kpiBg}; border:1px solid ${t.border};">
+                  <div class="text-xs font-extrabold" style="color:${t.accent};">Zero</div>
+                  <div class="text-[8px]" style="color:${t.muted};">Day-1 Risk</div>
+                </div>
+              </div>
+              <div class="flex justify-between text-[8px] pt-1.5 border-t" style="border-color:${t.border}; color:${t.muted};">
+                <span>${interp('{{client}} Confidential')}</span>
+                <span>Slide 03</span>
+              </div>
+            </div>
+            <!-- Card Footer -->
+            <div class="p-4 bg-white border-t border-slate-100 flex items-center justify-between">
+              <div>
+                <div class="font-display font-bold text-sm text-slate-900">${t.name}</div>
+                <div class="text-xs text-slate-500 mt-0.5">${t.desc}</div>
+              </div>
+              <div class="w-6 h-6 rounded-full flex items-center justify-center shrink-0 ${sel ? 'bg-blue-600 text-white' : 'border border-slate-300'}">
+                ${sel ? '<i data-lucide="check" class="w-3.5 h-3.5"></i>' : ''}
+              </div>
+            </div>
+          </div>`;
+      }).join('');
+      lucide.createIcons();
+    }
+
+    function selectTheme(id) {
+      state.themeId = id;
+      autoSaveDraft();
+      renderThemeCards();
+      if (state.step === 4) renderActiveSlide();
+      showToast(`Applied ${THEMES[id].name} across all slides`);
+    }
+
+    function setDensity(d) {
+      state.density = d;
+      updateDensityButtons();
+      if (state.step === 4) renderActiveSlide();
+    }
+
+    function updateDensityButtons() {
+      const eBtn = document.getElementById('densExecutive');
+      const cBtn = document.getElementById('densConsulting');
+      if (!eBtn) return;
+      eBtn.className = `p-3 rounded-xl border text-left transition ${state.density === 'executive' ? 'border-blue-600 bg-blue-50/50 ring-1 ring-blue-500' : 'border-slate-200 hover:bg-slate-50'}`;
+      cBtn.className = `p-3 rounded-xl border text-left transition ${state.density === 'consulting' ? 'border-blue-600 bg-blue-50/50 ring-1 ring-blue-500' : 'border-slate-200 hover:bg-slate-50'}`;
+    }
+
+    // =========================================================
+    // 8. STEP 4: LEFT PANE — 7-STAGE ACCORDION
+    // =========================================================
+    function applySlideFilter(mode) {
+      state.selectedSlides = new Set();
+      SLIDES_BLUEPRINT.forEach(bp => {
+        if (mode === 'all') state.selectedSlides.add(bp.id);
+        else if (mode === 'core' && bp.coreFor.includes(state.pursuitCode)) state.selectedSlides.add(bp.id);
+        else if (mode === 'recommended' && (bp.coreFor.includes(state.pursuitCode) || bp.optFor.includes(state.pursuitCode))) state.selectedSlides.add(bp.id);
+      });
+      renderStageAccordion();
+      showToast(`Selected ${state.selectedSlides.size} slides (${mode.toUpperCase()})`);
+    }
+
+    function toggleStageAccordion(stageId) {
+      if (state.openStages.has(stageId)) state.openStages.delete(stageId);
+      else state.openStages.add(stageId);
+      renderStageAccordion();
+    }
+
+    function toggleSlideSelection(e, slideId) {
+      e.stopPropagation();
+      if (state.selectedSlides.has(slideId)) state.selectedSlides.delete(slideId);
+      else state.selectedSlides.add(slideId);
+      renderStageAccordion();
+      updateGamificationHUD();
+    }
+
+    function selectActiveSlide(slideId) {
+      state.activeSlideId = slideId;
+      renderStageAccordion();
+      renderActiveSlide();
+    }
+
+    function navigateSlide(dir) {
+      const idx = SLIDES_BLUEPRINT.findIndex(s => s.id === state.activeSlideId);
+      const nextIdx = (idx + dir + SLIDES_BLUEPRINT.length) % SLIDES_BLUEPRINT.length;
+      selectActiveSlide(SLIDES_BLUEPRINT[nextIdx].id);
+    }
+
+    function renderStageAccordion() {
+      const container = document.getElementById('stageAccordion');
+      document.getElementById('selectedSlideCount').textContent = `${state.selectedSlides.size} selected`;
+
+      // Compute reuse stats
+      let reusable = 0;
+      state.selectedSlides.forEach(id => {
+        const bp = SLIDES_BLUEPRINT.find(s => s.id === id);
+        if (bp && (bp.reuse === 'E' || bp.reuse === 'S')) reusable++;
+      });
+      const pct = state.selectedSlides.size ? Math.round((reusable / state.selectedSlides.size) * 100) : 0;
+      document.getElementById('reuseEfficiencyText').textContent = `${pct}% Reusable`;
+      document.getElementById('estBuildTime').textContent = `~${Math.max(8, Math.round(state.selectedSlides.size * 0.8))} mins`;
+
+      container.innerHTML = STAGES.map(st => {
+        const slides = SLIDES_BLUEPRINT.filter(s => s.stage === st.id);
+        const selInStage = slides.filter(s => state.selectedSlides.has(s.id)).length;
+        const isOpen = state.openStages.has(st.id);
+
+        return `
+          <div class="border border-slate-200 rounded-xl overflow-hidden">
+            <button onclick="toggleStageAccordion('${st.id}')" class="w-full px-3 py-2 bg-slate-50 hover:bg-slate-100 flex items-center justify-between text-left transition">
+              <span class="font-display font-bold text-xs text-slate-800 truncate">${st.name}</span>
+              <div class="flex items-center gap-1.5 shrink-0">
+                <span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-white border border-slate-200 text-slate-600">${selInStage}/${slides.length}</span>
+                <i data-lucide="${isOpen ? 'chevron-down' : 'chevron-right'}" class="w-3.5 h-3.5 text-slate-400"></i>
+              </div>
+            </button>
+            ${isOpen ? `
+              <div class="divide-y divide-slate-100 bg-white">
+                ${slides.map(bp => {
+                  const isChecked = state.selectedSlides.has(bp.id);
+                  const isActive = state.activeSlideId === bp.id;
+                  const isCore = bp.coreFor.includes(state.pursuitCode);
+                  const sData = state.slidesData[bp.id];
+                  const hasData = sData && sData.data && sData.data.vizMode !== 'none';
+                  return `
+                    <div onclick="selectActiveSlide('${bp.id}')" class="px-2.5 py-2 flex items-center gap-2 cursor-pointer transition ${isActive ? 'bg-blue-50/90 border-l-4 border-l-blue-600' : 'hover:bg-slate-50'}">
+                      <input type="checkbox" ${isChecked ? 'checked' : ''} onclick="toggleSlideSelection(event, '${bp.id}')" class="rounded text-blue-600 focus:ring-0 cursor-pointer shrink-0" />
+                      <div class="min-w-0 flex-1">
+                        <div class="flex items-center gap-1">
+                          <span class="text-[10px] font-extrabold text-slate-500">${bp.id}</span>
+                          <span class="text-xs font-semibold text-slate-800 truncate">${bp.title}</span>
+                        </div>
+                        <div class="flex items-center gap-1 mt-0.5">
+                          <span class="text-[9px] font-bold px-1 rounded ${isCore ? 'bg-blue-100 text-blue-700' : 'bg-slate-100 text-slate-500'}">${isCore ? 'CORE ●' : 'OPT ○'}</span>
+                          <span class="text-[9px] font-bold px-1 rounded bg-slate-100 text-slate-600">[${bp.reuse}]</span>
+                          ${hasData ? '<span class="text-[9px] font-bold px-1 rounded bg-emerald-100 text-emerald-700">DATA</span>' : ''}
+                          ${sData && sData.aiEnhanced ? '<span class="text-[9px] font-bold px-1 rounded bg-purple-100 text-purple-700">AI</span>' : ''}
+                        </div>
+                      </div>
+                    </div>`;
+                }).join('')}
+              </div>` : ''}
+          </div>`;
+      }).join('');
+      lucide.createIcons();
+    }
+
+    // =========================================================
+    // 9. STEP 4: CENTER PANE — LIVE 16:9 SLIDE CANVAS
+    // =========================================================
+    function setCenterTab(tab) {
+      state.centerTab = tab;
+      document.getElementById('panelOptions').classList.toggle('hidden', tab !== 'options');
+      document.getElementById('panelData').classList.toggle('hidden', tab !== 'data');
+      document.getElementById('tabOptionsBtn').className = `px-2.5 py-1 rounded-lg text-xs font-semibold transition ${tab === 'options' ? 'bg-blue-600 text-white' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'}`;
+      document.getElementById('tabDataBtn').className = `inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-semibold transition ${tab === 'data' ? 'bg-emerald-600 text-white' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'}`;
+      if (tab === 'data') renderDataGridEditor();
+    }
+
+    function renderActiveSlide(pulse = false) {
+      const bp = SLIDES_BLUEPRINT.find(s => s.id === state.activeSlideId);
+      const sd = state.slidesData[bp.id];
+      const theme = THEMES[state.themeId];
+      const stageObj = STAGES.find(st => st.id === bp.stage);
+
+      document.getElementById('activeSlideBadge').textContent = bp.id;
+      document.getElementById('activeSlideHeaderTitle').textContent = bp.title;
+      document.getElementById('copilotSlideTag').textContent = `Editing: ${bp.id} ${bp.title}`;
+      setCenterTab(state.centerTab);
+
+      const canvas = document.getElementById('slideCanvas');
+      canvas.style.background = theme.bg;
+      canvas.style.color = theme.text;
+
+      if (pulse) {
+        canvas.classList.remove('ai-updated');
+        void canvas.offsetWidth;
+        canvas.classList.add('ai-updated');
+      }
+
+      const hasData = sd.data && sd.data.vizMode && sd.data.vizMode !== 'none';
+      const isCover = bp.id === 'A1';
+      const denseClass = state.density === 'consulting' ? 'text-[11px] sm:text-xs' : 'text-xs sm:text-[13px]';
+
+      // Build Body HTML
+      let bodyHtml = '';
+      if (isCover) {
+        bodyHtml = `
+          <div class="flex-1 flex flex-col justify-center gap-4 py-2">
+            <div class="inline-flex items-center gap-2 text-[11px] font-extrabold uppercase tracking-widest px-3 py-1 rounded-full w-fit" style="background:${theme.kpiBg}; color:${theme.accent}; border:1px solid ${theme.border};">
+              ${getPursuit().name} • ${interp('{{industry}}')}
+            </div>
+            <h1 contenteditable="true" onblur="saveInlineEdit('actionTitle', this.innerText)" class="font-display font-extrabold text-2xl sm:text-3xl leading-tight" style="color:${theme.header};">${interp(sd.actionTitle)}</h1>
+            <p contenteditable="true" onblur="saveInlineEdit('subtitle', this.innerText)" class="text-sm sm:text-base" style="color:${theme.muted};">${interp(sd.subtitle)}</p>
+            <div class="w-16 h-1 rounded-full" style="background:${theme.accent};"></div>
+            <div class="grid grid-cols-3 gap-3 mt-2">
+              ${sd.kpis.map(k => `
+                <div class="p-3 rounded-xl" style="background:${theme.kpiBg}; border:1px solid ${theme.border};">
+                  <div class="text-[10px] font-bold uppercase tracking-wider" style="color:${theme.muted};">${interp(k.label)}</div>
+                  <div class="font-display font-extrabold text-sm sm:text-base mt-0.5" style="color:${theme.accent};">${interp(k.value)}</div>
+                </div>`).join('')}
+            </div>
+          </div>`;
+      } else {
+        const bulletsHtml = `
+          <ul class="space-y-2 ${denseClass}">
+            ${sd.bullets.map((b, i) => `
+              <li class="flex items-start gap-2">
+                <span class="w-1.5 h-1.5 rounded-full mt-1.5 shrink-0" style="background:${theme.accent};"></span>
+                <span contenteditable="true" onblur="saveInlineBullet(${i}, this.innerText)" class="leading-snug">${interp(b)}</span>
+              </li>`).join('')}
+          </ul>`;
+
+        const kpisHtml = sd.kpis.length ? `
+          <div class="grid grid-cols-${Math.min(3, sd.kpis.length)} gap-2.5 mt-3">
+            ${sd.kpis.map(k => `
+              <div class="p-2.5 rounded-xl" style="background:${theme.kpiBg}; border:1px solid ${theme.border};">
+                <div class="font-display font-extrabold text-sm sm:text-base" style="color:${theme.accent};">${interp(k.value)}</div>
+                <div class="text-[10px] font-semibold" style="color:${theme.muted};">${interp(k.label)}</div>
+              </div>`).join('')}
+          </div>` : '';
+
+        let dataHtml = '';
+        if (hasData) {
+          const tableHtml = `
+            <div class="overflow-hidden rounded-lg border text-[10px]" style="border-color:${theme.border};">
+              <table class="w-full text-left border-collapse">
+                <thead>
+                  <tr style="background:${theme.header}; color:${theme.id === 'dark' ? '#0B1120' : '#FFFFFF'};">
+                    ${sd.data.headers.map(h => `<th class="px-2 py-1.5 font-bold">${h}</th>`).join('')}
+                  </tr>
+                </thead>
+                <tbody>
+                  ${sd.data.rows.map((r, ri) => `
+                    <tr style="background:${ri % 2 === 0 ? theme.surface : theme.kpiBg}; border-top:1px solid ${theme.border};">
+                      ${r.map(c => `<td class="px-2 py-1 font-medium">${c}</td>`).join('')}
+                    </tr>`).join('')}
+                </tbody>
+              </table>
+            </div>`;
+
+          if (sd.data.vizMode === 'table') {
+            dataHtml = tableHtml;
+          } else if (sd.data.vizMode === 'split') {
+            dataHtml = `<div class="space-y-2"><div class="h-36 w-full"><canvas id="liveSlideChart"></canvas></div>${tableHtml}</div>`;
+          } else {
+            dataHtml = `<div class="h-48 sm:h-56 w-full p-2 rounded-xl" style="background:${theme.surface}; border:1px solid ${theme.border};"><canvas id="liveSlideChart"></canvas></div>`;
+          }
+        }
+
+        bodyHtml = `
+          <div>
+            <div class="flex items-center justify-between">
+              <span class="text-[10px] font-extrabold uppercase tracking-widest" style="color:${theme.accent};">${stageObj.name} • ${bp.id}</span>
+              <span class="text-[10px] font-bold px-2 py-0.5 rounded" style="background:${theme.kpiBg}; color:${theme.muted};">${bp.reuse === 'E' ? 'Evergreen' : bp.reuse === 'S' ? 'Semi-Custom' : 'Custom'}</span>
+            </div>
+            <h2 contenteditable="true" onblur="saveInlineEdit('actionTitle', this.innerText)" class="font-display font-extrabold text-lg sm:text-xl mt-1 leading-tight" style="color:${theme.header};">${interp(sd.actionTitle)}</h2>
+            <p contenteditable="true" onblur="saveInlineEdit('subtitle', this.innerText)" class="text-xs mt-0.5" style="color:${theme.muted};">${interp(sd.subtitle)}</p>
+            <div class="w-10 h-0.5 mt-2 mb-3" style="background:${theme.accent};"></div>
+          </div>
+          <div class="flex-1 grid grid-cols-1 ${hasData ? 'md:grid-cols-12' : ''} gap-4 items-center min-h-0">
+            <div class="${hasData ? 'md:col-span-6' : ''} flex flex-col justify-center">
+              ${bulletsHtml}
+              ${kpisHtml}
+            </div>
+            ${hasData ? `<div class="md:col-span-6">${dataHtml}</div>` : ''}
+          </div>`;
+      }
+
+      // Footer
+      const activeWt = state.winThemes.find(w => w.active);
+      const footerHtml = `
+        <div class="pt-2 mt-2 border-t flex items-center justify-between text-[10px]" style="border-color:${theme.border}; color:${theme.muted};">
+          <span class="truncate max-w-[65%]">${activeWt ? `Win Theme: ${activeWt.title}` : interp('{{org}} Proposal')}</span>
+          <span class="font-semibold shrink-0">${interp('{{client}}')} Confidential • ${bp.id}</span>
+        </div>`;
+
+      canvas.innerHTML = bodyHtml + footerHtml;
+
+      // Render Chart.js if applicable
+      if (hasData && sd.data.vizMode !== 'table') {
+        setTimeout(() => renderLiveChart(sd.data, theme), 10);
+      }
+
+      // Render Option Chips
+      renderOptionChips(bp, sd);
+    }
+
+    function saveInlineEdit(field, val) {
+      state.slidesData[state.activeSlideId][field] = val.trim();
+      autoSaveDraft();
+    }
+
+    function saveInlineBullet(idx, val) {
+      state.slidesData[state.activeSlideId].bullets[idx] = val.trim();
+      autoSaveDraft();
+    }
+
+    function renderOptionChips(bp, sd) {
+      const container = document.getElementById('optionChipsContainer');
+      container.innerHTML = bp.chips.map(chip => {
+        const active = sd.activeChips.has(chip);
+        return `
+          <button onclick="toggleOptionChip('${chip.replace(/'/g, "\\'")}')" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold border transition ${active ? 'bg-blue-600 text-white border-blue-600 shadow-sm' : 'bg-slate-50 text-slate-700 border-slate-200 hover:border-blue-400'}">
+            <i data-lucide="${active ? 'check-circle-2' : 'plus'}" class="w-3.5 h-3.5"></i>
+            <span>${chip}</span>
+          </button>`;
+      }).join('');
+      lucide.createIcons();
+    }
+
+    function toggleOptionChip(chip) {
+      autoSaveDraft();
+      const sd = state.slidesData[state.activeSlideId];
+      const bulletText = `${chip}: Tailored for ${state.vars.client} to accelerate ${state.vars.savings}.`;
+      if (sd.activeChips.has(chip)) {
+        sd.activeChips.delete(chip);
+        sd.bullets = sd.bullets.filter(b => !b.startsWith(`${chip}:`));
+      } else {
+        sd.activeChips.add(chip);
+        sd.bullets.push(bulletText);
+      }
+      renderActiveSlide(true);
+    }
+
+    // =========================================================
+    // 10. EXCEL / CSV & ENTERPRISE DB DATA ENGINE
+    // =========================================================
+    function renderDbPresets() {
+      const container = document.getElementById('dbPresetButtons');
+      container.innerHTML = DB_DATASETS.map(ds => `
+        <button onclick="loadDbPreset('${ds.id}')" class="px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-blue-50 hover:text-blue-700 border border-slate-200 text-xs font-semibold text-slate-700 transition">
+          DB: ${ds.name}
+        </button>`).join('');
+    }
+
+    function loadDbPreset(id) {
+      const ds = DB_DATASETS.find(d => d.id === id);
+      if (!ds) return;
+      state.slidesData[state.activeSlideId].data = {
+        headers: [...ds.headers],
+        rows: ds.rows.map(r => [...r]),
+        vizMode: ds.vizMode
+      };
+      renderDataGridEditor();
+      applyDataToActiveSlide();
+      showToast(`Loaded "${ds.name}" into ${state.activeSlideId}`);
+    }
+
+    function handleExcelUpload(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function (e) {
+        try {
+          const data = new Uint8Array(e.target.result);
+          const workbook = XLSX.read(data, { type: 'array' });
+          const firstSheet = workbook.Sheets[workbook.SheetNames[0]];
+          const json = XLSX.utils.sheet_to_json(firstSheet, { header: 1 });
+          if (json.length < 2) { showToast('Spreadsheet must have headers and at least 1 row'); return; }
+          const headers = json[0].map(h => String(h || 'Col'));
+          const rows = json.slice(1, 10).filter(r => r.length > 0).map(r => headers.map((_, i) => r[i] ?? ''));
+          state.slidesData[state.activeSlideId].data = { headers, rows, vizMode: 'bar' };
+          renderDataGridEditor();
+          applyDataToActiveSlide();
+          showToast(`Imported ${rows.length} rows from ${file.name}`);
+        } catch (err) {
+          showToast('Error reading Excel/CSV file');
+        }
+      };
+      reader.readAsArrayBuffer(file);
+    }
+
+    function renderDataGridEditor() {
+      const sd = state.slidesData[state.activeSlideId];
+      const select = document.getElementById('vizModeSelect');
+      const container = document.getElementById('dataGridContainer');
+
+      if (!sd.data) {
+        select.value = 'none';
+        container.innerHTML = `<div class="p-6 text-center text-xs text-slate-400">No data attached to this slide yet. Upload an Excel/CSV file or click a 1-Click DB Preset above.</div>`;
+        return;
+      }
+
+      select.value = sd.data.vizMode || 'table';
+      container.innerHTML = `
+        <table class="w-full text-xs text-left border-collapse">
+          <thead class="bg-slate-100 text-slate-700">
+            <tr>
+              ${sd.data.headers.map((h, ci) => `<th class="p-2 border-b border-slate-200"><input value="${h}" onchange="updateDataHeader(${ci}, this.value)" class="bg-transparent font-bold w-full outline-none" /></th>`).join('')}
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-slate-100">
+            ${sd.data.rows.map((r, ri) => `
+              <tr>
+                ${r.map((c, ci) => `<td class="p-1.5"><input value="${c}" onchange="updateDataCell(${ri}, ${ci}, this.value)" class="w-full px-1.5 py-1 rounded border border-transparent focus:border-blue-400 outline-none" /></td>`).join('')}
+              </tr>`).join('')}
+          </tbody>
+        </table>`;
+    }
+
+    function updateDataHeader(ci, val) {
+      state.slidesData[state.activeSlideId].data.headers[ci] = val;
+    }
+
+    function updateDataCell(ri, ci, val) {
+      const num = parseFloat(val);
+      state.slidesData[state.activeSlideId].data.rows[ri][ci] = (!isNaN(num) && String(num) === val.trim()) ? num : val;
+    }
+
+    function addDataRow() {
+      const sd = state.slidesData[state.activeSlideId];
+      if (!sd.data) { loadDbPreset('tco'); return; }
+      sd.data.rows.push(sd.data.headers.map((_, i) => i === 0 ? 'New Item' : 0));
+      renderDataGridEditor();
+    }
+
+    function updateDataVizMode(mode) {
+      const sd = state.slidesData[state.activeSlideId];
+      if (!sd.data && mode !== 'none') { loadDbPreset('tco'); return; }
+      if (sd.data) sd.data.vizMode = mode;
+      renderActiveSlide();
+    }
+
+    function applyDataToActiveSlide() {
+      autoSaveDraft();
+      unlockBadge('data', 150, 'Data-Driven Storyteller');
+      renderStageAccordion();
+      renderActiveSlide(true);
+    }
+
+    function buildChartConfig(dataObj, theme) {
+      const labels = dataObj.rows.map(r => String(r[0]));
+      const chartType = dataObj.vizMode === 'line' ? 'line' : dataObj.vizMode === 'doughnut' ? 'doughnut' : 'bar';
+      const datasets = [];
+      const colCount = dataObj.vizMode === 'doughnut' ? 2 : dataObj.headers.length;
+
+      for (let c = 1; c < colCount; c++) {
+        const vals = dataObj.rows.map(r => parseFloat(String(r[c]).replace(/[^0-9.-]/g, '')) || 0);
+        const color = theme.chartColors[(c - 1) % theme.chartColors.length];
+        datasets.push({
+          label: dataObj.headers[c],
+          data: vals,
+          backgroundColor: chartType === 'doughnut' ? theme.chartColors : color,
+          borderColor: color,
+          borderWidth: chartType === 'line' ? 2.5 : 0,
+          borderRadius: chartType === 'bar' ? 4 : 0,
+          tension: 0.35
+        });
+      }
+
+      return {
+        type: chartType,
+        data: { labels, datasets },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          animation: false,
+          plugins: {
+            legend: { labels: { color: theme.text, font: { size: 10, family: 'Inter' } } }
+          },
+          scales: chartType === 'doughnut' ? {} : {
+            x: { ticks: { color: theme.muted, font: { size: 10 } }, grid: { display: false } },
+            y: { ticks: { color: theme.muted, font: { size: 10 } }, grid: { color: theme.border } }
+          }
+        }
+      };
+    }
+
+    function renderLiveChart(dataObj, theme) {
+      const el = document.getElementById('liveSlideChart');
+      if (!el) return;
+      if (state.activeChartInstance) state.activeChartInstance.destroy();
+      state.activeChartInstance = new Chart(el.getContext('2d'), buildChartConfig(dataObj, theme));
+    }
+
+    // =========================================================
+    // 11. RIGHT PANE: AI SLIDE COPILOT (GEMINI API + FALLBACK)
+    // =========================================================
+    const STORAGE_KEY = 'proposalforge_offline_v1_state';
+    const AI_SETTINGS_KEY = 'proposalforge_offline_v1_ai';
+    let aiSettings = { mode: 'offline', ollamaUrl: 'http://localhost:11434/api/generate', ollamaModel: 'llama3.1', geminiKey: '' };
+
+    function escapeHtml(str) {
+      return String(str ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    }
+
+    function loadAiSettings() {
+      try { const raw = localStorage.getItem(AI_SETTINGS_KEY); if (raw) aiSettings = Object.assign(aiSettings, JSON.parse(raw)); } catch (e) {}
+    }
+
+    function toggleAiSettingsModal() {
+      const m = document.getElementById('aiSettingsModal');
+      if (m.classList.contains('hidden')) {
+        document.getElementById('aiModeSelect').value = aiSettings.mode;
+        document.getElementById('ollamaUrlInput').value = aiSettings.ollamaUrl;
+        document.getElementById('ollamaModelInput').value = aiSettings.ollamaModel;
+        document.getElementById('geminiKeyInput').value = aiSettings.geminiKey;
+        toggleAiModeFields();
+        m.classList.remove('hidden');
+        lucide.createIcons();
+      } else m.classList.add('hidden');
+    }
+
+    function toggleAiModeFields() {
+      const mode = document.getElementById('aiModeSelect').value;
+      document.getElementById('ollamaFields').classList.toggle('hidden', mode !== 'ollama');
+      document.getElementById('geminiFields').classList.toggle('hidden', mode !== 'gemini');
+    }
+
+    function saveAiSettings() {
+      aiSettings.mode = document.getElementById('aiModeSelect').value;
+      aiSettings.ollamaUrl = document.getElementById('ollamaUrlInput').value.trim() || 'http://localhost:11434/api/generate';
+      aiSettings.ollamaModel = document.getElementById('ollamaModelInput').value.trim() || 'llama3.1';
+      aiSettings.geminiKey = document.getElementById('geminiKeyInput').value.trim();
+      try { localStorage.setItem(AI_SETTINGS_KEY, JSON.stringify(aiSettings)); } catch (e) {}
+      document.getElementById('aiSettingsModal').classList.add('hidden');
+      showToast(`Copilot mode: ${aiSettings.mode === 'offline' ? '100% Offline Engine' : aiSettings.mode.toUpperCase()}`);
+    }
+
+    function serializeProject() {
+      const slidesOut = {};
+      Object.keys(state.slidesData).forEach(k => {
+        const s = state.slidesData[k];
+        slidesOut[k] = { ...s, activeChips: Array.from(s.activeChips || []) };
+      });
+      return {
+        version: 1, savedAt: new Date().toISOString(), pursuitCode: state.pursuitCode,
+        vars: state.vars, winThemes: state.winThemes, pitfallDefused: state.pitfallDefused,
+        themeId: state.themeId, density: state.density, firmTone: state.firmTone,
+        selectedSlides: Array.from(state.selectedSlides), activeSlideId: state.activeSlideId,
+        slidesData: slidesOut, badges: state.badges, xp: state.xp
+      };
+    }
+
+    function hydrateProject(data) {
+      if (!data || !data.pursuitCode) return false;
+      state.pursuitCode = data.pursuitCode;
+      if (data.vars) state.vars = Object.assign(state.vars, data.vars);
+      if (Array.isArray(data.winThemes)) state.winThemes = data.winThemes;
+      state.pitfallDefused = !!data.pitfallDefused;
+      if (data.themeId && THEMES[data.themeId]) state.themeId = data.themeId;
+      if (data.density) state.density = data.density;
+      if (data.firmTone) state.firmTone = data.firmTone;
+      if (Array.isArray(data.selectedSlides)) state.selectedSlides = new Set(data.selectedSlides);
+      if (data.activeSlideId) state.activeSlideId = data.activeSlideId;
+      if (data.badges) state.badges = Object.assign(state.badges, data.badges);
+      if (typeof data.xp === 'number') state.xp = data.xp;
+      if (data.slidesData) {
+        Object.keys(data.slidesData).forEach(k => {
+          const s = data.slidesData[k];
+          state.slidesData[k] = { ...s, activeChips: new Set(s.activeChips || []) };
+        });
+      }
+      return true;
+    }
+
+    function autoSaveDraft() {
+      clearTimeout(window._saveTimer);
+      window._saveTimer = setTimeout(() => {
+        try { localStorage.setItem(STORAGE_KEY, JSON.stringify(serializeProject())); } catch (e) {}
+      }, 300);
+    }
+
+    function saveProjectFile() {
+      autoSaveDraft();
+      const blob = new Blob([JSON.stringify(serializeProject(), null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      const safeClient = (state.vars.client || 'Proposal').replace(/[^a-z0-9]/gi, '_');
+      a.href = url; a.download = `${safeClient}_${state.pursuitCode}_ProposalForge.json`;
+      document.body.appendChild(a); a.click();
+      setTimeout(() => { document.body.removeChild(a); URL.revokeObjectURL(url); }, 1000);
+      showToast('Saved offline project (.json) + browser draft!');
+    }
+
+    function loadProjectFile(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function (e) {
+        try {
+          const parsed = JSON.parse(e.target.result);
+          if (hydrateProject(parsed)) {
+            syncVarInputs(); renderPursuitGrid(); renderThemeCards(); updateDensityButtons();
+            if (document.getElementById('firmToneSelect')) document.getElementById('firmToneSelect').value = state.firmTone;
+            goToStep(state.step); autoSaveDraft();
+            showToast(`Loaded project: ${file.name}`);
+          } else showToast('Invalid ProposalForge project file.');
+        } catch (err) { showToast('Could not parse project JSON.'); }
+      };
+      reader.readAsText(file);
+      event.target.value = '';
+    }
+
+    function resetLocalDraft() {
+      try { localStorage.removeItem(STORAGE_KEY); } catch (e) {}
+      document.getElementById('aiSettingsModal').classList.add('hidden');
+      state.slidesData = {};
+      state.badges = { pursuit: false, winThemes: false, data: false, pitfall: false, exported: false };
+      state.xp = 50;
+      loadSampleDeal(); goToStep(1);
+      showToast('Reset studio to clean sample template.');
+    }
+
+    function appendChatMsg(role, text, isHtml = false) {
+      const thread = document.getElementById('chatThread');
+      const div = document.createElement('div');
+      div.className = role === 'user'
+        ? 'bg-slate-900 text-white rounded-xl p-2.5 ml-6'
+        : 'bg-blue-50 border border-blue-100 text-slate-700 rounded-xl p-2.5 mr-4';
+      if (isHtml) div.innerHTML = text;
+      else div.textContent = text;
+      thread.appendChild(div);
+      thread.scrollTop = thread.scrollHeight;
+    }
+
+    function runSmartAction(promptText) {
+      document.getElementById('chatInput').value = promptText;
+      handleChatSubmit(new Event('submit'));
+    }
+
+    async function handleChatSubmit(e) {
+      e.preventDefault();
+      const input = document.getElementById('chatInput');
+      const userMsg = input.value.trim();
+      if (!userMsg) return;
+      input.value = '';
+      appendChatMsg('user', userMsg, false);
+
+      const slideId = state.activeSlideId;
+      const sd = state.slidesData[slideId];
+      state.lastAiUndo = {
+        slideId,
+        snapshot: JSON.parse(JSON.stringify({ actionTitle: sd.actionTitle, subtitle: sd.subtitle, bullets: sd.bullets, kpis: sd.kpis }))
+      };
+
+      const sendBtn = document.getElementById('chatSendBtn');
+      sendBtn.disabled = true;
+
+      try {
+        let aiResult = null;
+        if (aiSettings.mode === 'ollama') aiResult = await callOllamaCopilot(userMsg, slideId, sd);
+        else if (aiSettings.mode === 'gemini' && aiSettings.geminiKey) aiResult = await callGeminiCopilot(userMsg, slideId, sd);
+        else aiResult = localSmartCopilot(userMsg, slideId, sd);
+        applyAiUpdate(slideId, aiResult);
+        appendChatMsg('ai', `<strong>Updated ${escapeHtml(slideId)}:</strong> ${escapeHtml(aiResult.summary || 'Refined slide content.')}`, true);
+      } catch (err) {
+        const fallback = localSmartCopilot(userMsg, slideId, sd);
+        applyAiUpdate(slideId, fallback);
+        appendChatMsg('ai', `<strong>Updated ${escapeHtml(slideId)} (Offline Engine):</strong> ${escapeHtml(fallback.summary)}`, true);
+      } finally {
+        sendBtn.disabled = false;
+        document.getElementById('undoAiBtn').classList.remove('hidden');
+        autoSaveDraft();
+      }
+    }
+
+    async function callOllamaCopilot(userMsg, slideId, sd) {
+      const prompt = `Return strictly JSON {"actionTitle":"...","subtitle":"...","bullets":["..."],"summary":"..."}. Style: ${state.firmTone}. Client: ${state.vars.client}. Org: ${state.vars.org}. Savings: ${state.vars.savings}. Slide ${slideId}: ${JSON.stringify({ actionTitle: interp(sd.actionTitle), subtitle: interp(sd.subtitle), bullets: sd.bullets.map(interp) })}. Instruction: ${userMsg}`;
+      const res = await fetch(aiSettings.ollamaUrl, {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ model: aiSettings.ollamaModel, prompt, stream: false, format: 'json' })
+      });
+      if (!res.ok) throw new Error('Ollama unreachable');
+      const data = await res.json();
+      return JSON.parse(data.response);
+    }
+
+    async function callGeminiCopilot(userMsg, slideId, sd) {
+      const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(aiSettings.geminiKey)}`;
+      const activeWts = state.winThemes.filter(w => w.active).map(w => `${w.title}: ${w.desc}`).join(' | ');
+      const payload = {
+        contents: [{ parts: [{ text: `Pursuit: ${getPursuit().name}. Client: ${state.vars.client}. Org: ${state.vars.org}. Savings: ${state.vars.savings}. Win Themes: ${activeWts}. Slide (${slideId}): ${JSON.stringify({ actionTitle: interp(sd.actionTitle), subtitle: interp(sd.subtitle), bullets: sd.bullets.map(interp) })}. Instruction: "${userMsg}"` }] }],
+        systemInstruction: { parts: [{ text: `You are an elite ${state.firmTone} Proposal Partner. Return strictly valid JSON with actionTitle, subtitle, bullets (max 4, <=18 words), and summary.` }] },
+        generationConfig: {
+          responseMimeType: "application/json",
+          responseSchema: { type: "OBJECT", properties: { actionTitle: { type: "STRING" }, subtitle: { type: "STRING" }, bullets: { type: "ARRAY", items: { type: "STRING" } }, summary: { type: "STRING" } }, required: ["actionTitle", "bullets", "summary"] }
+        }
+      };
+      const res = await fetch(apiUrl, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) });
+      if (!res.ok) throw new Error('Gemini API error');
+      const json = await res.json();
+      const txt = json?.candidates?.[0]?.content?.parts?.[0]?.text;
+      if (!txt) throw new Error('Empty response');
+      return JSON.parse(txt);
+    }
+
+    function localSmartCopilot(userMsg, slideId, sd) {
+      const lower = userMsg.toLowerCase();
+      const bp = SLIDES_BLUEPRINT.find(s => s.id === slideId) || { title: 'Slide' };
+      const client = state.vars.client || 'Client', org = state.vars.org || 'Our Firm', savings = state.vars.savings || '24% TCO Reduction', tone = state.firmTone || 'Pyramid Executive';
+      let newTitle = interp(sd.actionTitle), newSubtitle = interp(sd.subtitle);
+      let newBullets = sd.bullets.map(interp);
+      let newKpis = (sd.kpis || []).map(k => ({ label: interp(k.label), value: interp(k.value) }));
+      let summary = 'Updated slide content using the Offline Playbook Engine.';
+
+      if (lower.includes('action title') || lower.includes('pyramid') || lower.includes('mckinsey')) {
+        newTitle = tone.includes('Risk')
+          ? `${org} De-Risks ${bp.title} for ${client} While Locking In ${savings}`
+          : tone.includes('Innovation')
+            ? `AI-Led ${bp.title} Accelerates ${client}'s ${savings} Trajectory`
+            : tone.includes('Delivery')
+              ? `Zero-Disruption ${bp.title} Delivers Warranted ${savings} for ${client}`
+              : `${org} Unlocks ${savings} for ${client} Through Disciplined ${bp.title}`;
+        summary = `Sharpened headline into a quantified ${tone} Action Title.`;
+      } else if (lower.includes('win theme')) {
+        const activeWts = state.winThemes.filter(w => w.active);
+        if (activeWts.length) {
+          const wt = activeWts[0];
+          newBullets = [`${wt.title}: ${wt.desc}`, ...newBullets.filter(b => !b.startsWith(wt.title))].slice(0, 4);
+          newSubtitle = `Anchored on Win Theme: ${wt.title}`;
+          summary = `Wove active Win Theme ("${wt.title}") into the primary takeaway.`;
+        }
+      } else if (lower.includes('proof') || lower.includes('kpi') || lower.includes('metric')) {
+        newBullets = [...newBullets.slice(0, 3), `Audited Proof: Delivered 50% MTTR cut, 50% backlog drop, and >80% defect reduction across comparable ${state.vars.industry} accounts.`];
+        if (newKpis.length < 3) newKpis.push({ label: 'Verified MTTR', value: '-50%' });
+        summary = 'Added quantified IT services proof points and verified KPI benchmarks.';
+      } else if (lower.includes('pitfall')) {
+        newBullets = [...newBullets.slice(0, 3), `Risk Countermeasure: Proactively neutralizes "${getPursuit().pitfall}" via tollgate governance.`];
+        summary = 'Embedded explicit countermeasure against the pursuit #1 deal-killing pitfall.';
+      } else if (lower.includes('simplify') || lower.includes('c-suite') || lower.includes('executive')) {
+        newBullets = newBullets.slice(0, 3).map(b => {
+          const parts = b.split(':');
+          if (parts.length > 1) return `${parts[0].trim()}: ${parts.slice(1).join(':').trim().split(/\s+/).slice(0, 11).join(' ').replace(/[.,;]+$/, '')}.`;
+          return b.split(/\s+/).slice(0, 13).join(' ').replace(/[.,;]+$/, '') + '.';
+        });
+        summary = 'Tightened bullets into crisp C-suite executive takeaways.';
+      } else {
+        userMsg.split(/[\n;]+/).map(s => s.trim()).filter(Boolean).forEach(line => newBullets.push(line));
+        const metricMatch = userMsg.match(/(\$\d+(?:\.\d+)?[MBK]?|\d+(?:\.\d+)?%)/i);
+        if (metricMatch && newKpis.length < 3) newKpis.push({ label: 'Key Metric', value: metricMatch[1] });
+        newBullets = newBullets.slice(-5);
+        summary = `Incorporated your custom note${metricMatch ? ` (highlighted ${metricMatch[1]})` : ''} into ${slideId}.`;
+      }
+      return { actionTitle: newTitle, subtitle: newSubtitle, bullets: newBullets, kpis: newKpis, summary };
+    }
+
+    function applyAiUpdate(slideId, res) {
+      const sd = state.slidesData[slideId];
+      if (res.actionTitle) sd.actionTitle = res.actionTitle;
+      if (res.subtitle) sd.subtitle = res.subtitle;
+      if (res.bullets && res.bullets.length) sd.bullets = res.bullets;
+      if (res.kpis && res.kpis.length) sd.kpis = res.kpis;
+      sd.aiEnhanced = true;
+      renderStageAccordion();
+      renderActiveSlide(true);
+    }
+
+    function undoLastAiEdit() {
+      if (!state.lastAiUndo) return;
+      const { slideId, snapshot } = state.lastAiUndo;
+      Object.assign(state.slidesData[slideId], snapshot);
+      state.lastAiUndo = null;
+      document.getElementById('undoAiBtn').classList.add('hidden');
+      renderActiveSlide(true);
+      autoSaveDraft();
+      showToast(`Undid last AI edit on ${slideId}`);
+    }
+
+    // =========================================================
+    // 12. REAL 16:9 POWERPOINT EXPORT (.PPTX) VIA PPTXGENJS
+    // =========================================================
+    async function renderChartToBase64(dataObj, theme) {
+      const canvas = document.getElementById('offscreenChartCanvas');
+      const ctx = canvas.getContext('2d');
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      const chart = new Chart(ctx, buildChartConfig(dataObj, theme));
+      await new Promise(r => setTimeout(r, 60));
+      const img = canvas.toDataURL('image/png');
+      chart.destroy();
+      return img;
+    }
+
+    async function exportPPTX() {
+      if (typeof PptxGenJS === 'undefined') {
+        showToast('PptxGenJS library is still loading. Please retry in a moment.');
+        return;
+      }
+      const modal = document.getElementById('exportModal');
+      const statusTxt = document.getElementById('exportStatusText');
+      const bar = document.getElementById('exportProgressBar');
+      modal.classList.remove('hidden');
+
+      try {
+        const pptx = new PptxGenJS();
+        pptx.layout = 'LAYOUT_16x9';
+        pptx.author = state.vars.org;
+        pptx.title = `${state.vars.client} - ${state.vars.program}`;
+
+        const theme = THEMES[state.themeId];
+        const bgHex = theme.bg.replace('#', '');
+        const hdrHex = theme.header.replace('#', '');
+        const accHex = theme.accent.replace('#', '');
+        const txtHex = theme.text.replace('#', '');
+        const mutHex = theme.muted.replace('#', '');
+        const kpiHex = theme.kpiBg.replace('#', '');
+
+        const selectedList = SLIDES_BLUEPRINT.filter(bp => state.selectedSlides.has(bp.id));
+        if (!selectedList.length) {
+          modal.classList.add('hidden');
+          showToast('Please select at least 1 slide to export.');
+          return;
+        }
+
+        statusTxt.textContent = `Assembling ${selectedList.length} executive slides...`;
+        bar.style.width = '30%';
+        await new Promise(r => setTimeout(r, 200));
+
+        for (let i = 0; i < selectedList.length; i++) {
+          const bp = selectedList[i];
+          const sd = state.slidesData[bp.id];
+          const slide = pptx.addSlide();
+          slide.background = { color: bgHex };
+
+          if (bp.id === 'A1') {
+            // Cover Slide
+            slide.addShape(pptx.ShapeType.rect, { x: 0, y: 0, w: 0.25, h: 5.625, fill: { color: accHex } });
+            slide.addText(`${getPursuit().name.toUpperCase()}  •  ${interp('{{industry}}').toUpperCase()}`, {
+              x: 0.7, y: 0.9, w: 8.5, h: 0.4, fontSize: 11, bold: true, color: accHex, fontFace: 'Arial'
+            });
+            slide.addText(interp(sd.actionTitle), {
+              x: 0.7, y: 1.4, w: 8.8, h: 1.4, fontSize: 30, bold: true, color: hdrHex, fontFace: 'Arial'
+            });
+            slide.addText(interp(sd.subtitle), {
+              x: 0.7, y: 2.9, w: 8.5, h: 0.6, fontSize: 14, color: mutHex, fontFace: 'Arial'
+            });
+            // KPI Boxes on Cover
+            sd.kpis.slice(0, 3).forEach((k, ki) => {
+              slide.addShape(pptx.ShapeType.roundRect, { x: 0.7 + ki * 2.9, y: 3.8, w: 2.65, h: 1.0, fill: { color: kpiHex }, line: { color: accHex, pt: 1 } });
+              slide.addText(interp(k.label).toUpperCase(), { x: 0.85 + ki * 2.9, y: 3.92, w: 2.35, h: 0.25, fontSize: 9, bold: true, color: mutHex });
+              slide.addText(interp(k.value), { x: 0.85 + ki * 2.9, y: 4.2, w: 2.35, h: 0.45, fontSize: 14, bold: true, color: accHex });
+            });
+          } else {
+            // Standard Consulting Slide
+            const stObj = STAGES.find(s => s.id === bp.stage);
+            slide.addText(`${stObj.name.toUpperCase()}  •  ${bp.id}`, {
+              x: 0.5, y: 0.3, w: 6, h: 0.25, fontSize: 9, bold: true, color: accHex
+            });
+            slide.addText(interp(sd.actionTitle), {
+              x: 0.5, y: 0.55, w: 9.0, h: 0.65, fontSize: 20, bold: true, color: hdrHex
+            });
+            slide.addText(interp(sd.subtitle), {
+              x: 0.5, y: 1.18, w: 9.0, h: 0.3, fontSize: 11, color: mutHex
+            });
+            slide.addShape(pptx.ShapeType.line, { x: 0.5, y: 1.52, w: 9.0, h: 0, line: { color: accHex, pt: 1.5 } });
+
+            const hasData = sd.data && sd.data.vizMode && sd.data.vizMode !== 'none';
+            const leftW = hasData ? 4.4 : 9.0;
+
+            // Bullets
+            const bulletItems = sd.bullets.map(b => ({ text: interp(b), options: { bullet: true, breakLine: true, paraSpaceAfter: 6 } }));
+            slide.addText(bulletItems, {
+              x: 0.5, y: 1.7, w: leftW, h: 2.4, fontSize: 12, color: txtHex, valign: 'top'
+            });
+
+            // KPIs
+            if (sd.kpis && sd.kpis.length) {
+              const kW = hasData ? 2.1 : 2.8;
+              sd.kpis.slice(0, hasData ? 2 : 3).forEach((k, ki) => {
+                slide.addShape(pptx.ShapeType.roundRect, { x: 0.5 + ki * (kW + 0.15), y: 4.25, w: kW, h: 0.78, fill: { color: kpiHex } });
+                slide.addText(interp(k.value), { x: 0.6 + ki * (kW + 0.15), y: 4.32, w: kW - 0.2, h: 0.35, fontSize: 14, bold: true, color: accHex });
+                slide.addText(interp(k.label), { x: 0.6 + ki * (kW + 0.15), y: 4.68, w: kW - 0.2, h: 0.25, fontSize: 9, color: mutHex });
+              });
+            }
+
+            // Data Table or Chart Image
+            if (hasData) {
+              if (sd.data.vizMode === 'table') {
+                const tblRows = [
+                  sd.data.headers.map(h => ({ text: String(h), options: { bold: true, fill: hdrHex, color: theme.id === 'dark' ? '0B1120' : 'FFFFFF', fontSize: 10 } })),
+                  ...sd.data.rows.map(r => r.map(c => ({ text: String(c), options: { fontSize: 10, color: txtHex, fill: kpiHex } })))
+                ];
+                slide.addTable(tblRows, { x: 5.1, y: 1.75, w: 4.4, border: { pt: 0.5, color: 'CBD5E1' } });
+              } else {
+                const imgData = await renderChartToBase64(sd.data, theme);
+                slide.addImage({ data: imgData, x: 5.1, y: 1.75, w: 4.4, h: 2.6 });
+              }
+            }
+          }
+
+          // Footer
+          slide.addText(`${interp('{{client}}')} Confidential  •  ${interp('{{org}}')}  |  Slide ${i + 1} of ${selectedList.length}`, {
+            x: 0.5, y: 5.25, w: 9.0, h: 0.25, fontSize: 8, color: mutHex, align: 'right'
+          });
+
+          bar.style.width = `${30 + Math.round(((i + 1) / selectedList.length) * 65)}%`;
+        }
+
+        statusTxt.textContent = 'Finalizing .pptx download...';
+        bar.style.width = '100%';
+        const safeClient = (state.vars.client || 'Proposal').replace(/[^a-z0-9]/gi, '_');
+        await pptx.writeFile({ fileName: `${safeClient}_${state.pursuitCode}_Proposal.pptx` });
+
+        unlockBadge('exported', 200, 'Boardroom Ready');
+        setTimeout(() => {
+          modal.classList.add('hidden');
+          showToast(`Exported ${selectedList.length}-slide deck successfully!`);
+        }, 450);
+      } catch (err) {
+        modal.classList.add('hidden');
+        showToast('Export error: ' + err.message);
+      }
+    }
+
+    // Boot App
+    window.addEventListener('DOMContentLoaded', init);
+  </script>
+</body>
+</html>

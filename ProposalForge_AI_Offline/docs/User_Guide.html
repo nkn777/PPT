@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ProposalForge AI — Offline User &amp; Installation Guide</title>
+  <style>
+    :root {
+      --bg: #f8fafc; --card: #ffffff; --ink: #0f172a; --muted: #475569;
+      --border: #e2e8f0; --brand: #2563eb; --brand-dark: #1d4ed8;
+      --accent: #0d9488; --soft: #eff6ff; --warn-bg: #fffbeb; --warn-border: #fcd34d;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; background: var(--bg); color: var(--ink);
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif;
+      line-height: 1.6;
+    }
+    header {
+      background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 60%, #1d4ed8 100%);
+      color: #fff; padding: 2.5rem 1.5rem 2rem; border-bottom: 4px solid var(--accent);
+    }
+    .wrap { max-width: 1040px; margin: 0 auto; padding: 0 1.25rem; }
+    .pill {
+      display: inline-block; font-size: 0.72rem; font-weight: 700; letter-spacing: 0.08em;
+      text-transform: uppercase; padding: 0.25rem 0.65rem; border-radius: 999px;
+      background: rgba(16,185,129,0.2); color: #6ee7b7; border: 1px solid rgba(110,231,183,0.4);
+    }
+    header h1 { margin: 0.6rem 0 0.4rem; font-size: 2rem; letter-spacing: -0.02em; }
+    header p { margin: 0; color: #cbd5e1; max-width: 720px; font-size: 0.98rem; }
+    .top-actions { margin-top: 1.25rem; display: flex; flex-wrap: wrap; gap: 0.6rem; }
+    .btn {
+      display: inline-block; padding: 0.55rem 1rem; border-radius: 0.65rem; text-decoration: none;
+      font-weight: 600; font-size: 0.86rem; transition: 0.15s;
+    }
+    .btn-primary { background: #10b981; color: #052e16; }
+    .btn-primary:hover { background: #34d399; }
+    .btn-ghost { background: rgba(255,255,255,0.12); color: #fff; border: 1px solid rgba(255,255,255,0.25); }
+    .btn-ghost:hover { background: rgba(255,255,255,0.2); }
+
+    nav.toc {
+      position: sticky; top: 0; z-index: 20; background: rgba(255,255,255,0.96);
+      backdrop-filter: blur(8px); border-bottom: 1px solid var(--border);
+    }
+    nav.toc .wrap { display: flex; gap: 0.4rem; overflow-x: auto; padding: 0.65rem 1.25rem; }
+    nav.toc a {
+      text-decoration: none; color: var(--muted); font-size: 0.82rem; font-weight: 600;
+      padding: 0.35rem 0.75rem; border-radius: 0.5rem; white-space: nowrap;
+    }
+    nav.toc a:hover { background: var(--soft); color: var(--brand); }
+
+    main { padding: 1.75rem 0 3.5rem; }
+    section.card {
+      background: var(--card); border: 1px solid var(--border); border-radius: 1rem;
+      padding: 1.5rem 1.75rem; margin-bottom: 1.25rem;
+      box-shadow: 0 1px 3px rgba(15,23,42,0.05);
+    }
+    h2 { margin: 0 0 0.75rem; font-size: 1.32rem; color: #0f172a; border-bottom: 2px solid #eff6ff; padding-bottom: 0.45rem; }
+    h3 { margin: 1.1rem 0 0.4rem; font-size: 1rem; color: #1e3a8a; }
+    p { margin: 0.4rem 0 0.75rem; color: #334155; font-size: 0.93rem; }
+    ul, ol { margin: 0.35rem 0 0.85rem; padding-left: 1.35rem; color: #334155; font-size: 0.92rem; }
+    li { margin-bottom: 0.35rem; }
+    code {
+      background: #f1f5f9; color: #0f172a; padding: 0.12rem 0.38rem; border-radius: 0.3rem;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 0.84rem;
+    }
+    table { width: 100%; border-collapse: collapse; margin: 0.75rem 0; font-size: 0.88rem; }
+    th, td { border: 1px solid var(--border); padding: 0.6rem 0.75rem; text-align: left; vertical-align: top; }
+    th { background: #0f2537; color: #fff; font-weight: 700; }
+    tr:nth-child(even) td { background: #f8fafc; }
+
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 1rem; }
+    .step-box {
+      border: 1px solid var(--border); border-radius: 0.85rem; padding: 1rem 1.15rem; background: #f8fafc;
+    }
+    .step-num {
+      display: inline-flex; align-items: center; justify-content: center; width: 24px; height: 24px;
+      border-radius: 999px; background: var(--brand); color: #fff; font-weight: 800; font-size: 0.78rem; margin-right: 0.45rem;
+    }
+    .callout {
+      background: var(--warn-bg); border: 1px solid var(--warn-border); border-left: 4px solid #d97706;
+      border-radius: 0.7rem; padding: 0.85rem 1rem; font-size: 0.88rem; color: #78350f; margin: 0.85rem 0;
+    }
+    .tabs { display: flex; gap: 0.4rem; margin-bottom: 0.85rem; flex-wrap: wrap; }
+    .tab-btn {
+      border: 1px solid var(--border); background: #f1f5f9; color: #334155; font-weight: 700;
+      font-size: 0.84rem; padding: 0.45rem 0.9rem; border-radius: 0.55rem; cursor: pointer;
+    }
+    .tab-btn.active { background: var(--brand); color: #fff; border-color: var(--brand); }
+    .tab-pane { display: none; }
+    .tab-pane.active { display: block; }
+    footer { text-align: center; color: var(--muted); font-size: 0.82rem; padding-bottom: 2rem; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="wrap">
+      <span class="pill">100% Offline Documentation • Zero Internet Required</span>
+      <h1>ProposalForge AI — User &amp; Installation Guide</h1>
+      <p>Everything you need to install, operate, customize, and export boardroom-ready 16:9 PowerPoint (<code>.pptx</code>) proposals across Windows, macOS, and Linux.</p>
+      <div class="top-actions">
+        <a class="btn btn-primary" href="../app/index.html">Launch ProposalForge AI Studio</a>
+        <a class="btn btn-ghost" href="#requirements">Software Requirements</a>
+        <a class="btn btn-ghost" href="#install">OS Installation</a>
+        <a class="btn btn-ghost" href="#workflow">4-Quest Workflow</a>
+        <a class="btn btn-ghost" href="#offline-ai">Offline Copilot &amp; Ollama</a>
+      </div>
+    </div>
+  </header>
+
+  <nav class="toc">
+    <div class="wrap">
+      <a href="#overview">Overview</a>
+      <a href="#requirements">Software Required</a>
+      <a href="#install">Install (Win / Mac / Linux)</a>
+      <a href="#workflow">4-Quest Workflow</a>
+      <a href="#data-engine">Excel / CSV &amp; Charts</a>
+      <a href="#offline-ai">Copilot &amp; Ollama</a>
+      <a href="#export-save">Save &amp; Export PPTX</a>
+      <a href="#faq">Troubleshooting</a>
+    </div>
+  </nav>
+
+  <main class="wrap">
+    <section id="overview" class="card">
+      <h2>1. What Is ProposalForge AI?</h2>
+      <p><strong>ProposalForge AI</strong> is a self-contained desktop web application designed for Sales Leaders, Delivery Partners, Pre-Sales Architects, and Consultants. It automates executive IT Services &amp; Transformation proposals across a structured <strong>7-Stage, 40-Slide Blueprint</strong> while keeping 100% of your confidential client and pricing data on your own computer.</p>
+      <div class="grid-2">
+        <div class="step-box">
+          <h3>Zero Data Leakage</h3>
+          <p>All stylesheets, icons, charting engines, spreadsheet readers, and PowerPoint exporters run locally from <code>app/lib/</code>. Zero cloud tracking or external CDN requests.</p>
+        </div>
+        <div class="step-box">
+          <h3>Real Editable .PPTX Output</h3>
+          <p>Exports native 16:9 PowerPoint decks (<code>.pptx</code>) with vector shapes, KPI callouts, native editable tables, bullets, and embedded high-DPI charts.</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="requirements" class="card">
+      <h2>2. Software &amp; System Requirements</h2>
+      <table>
+        <thead>
+          <tr><th>Component</th><th>Requirement</th><th>Notes</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><strong>Operating System</strong></td><td>Windows 10/11, macOS 12+, or Linux Desktop</td><td>Works on Intel, AMD, and Apple Silicon (M1–M4).</td></tr>
+          <tr><td><strong>Web Browser (Required)</strong></td><td>Microsoft Edge, Google Chrome, Brave, Chromium, Safari, or Firefox</td><td>Edge, Chrome, and Brave unlock clean frameless Desktop App mode (<code>--app</code>).</td></tr>
+          <tr><td><strong>Presentation Software</strong></td><td>Microsoft PowerPoint, LibreOffice Impress (free), Apple Keynote, or Google Slides</td><td>Used to open, present, or fine-tune exported <code>.pptx</code> files.</td></tr>
+          <tr><td><strong>Python / Node.js / Admin</strong></td><td><strong>NOT required</strong></td><td>Pure HTML/CSS/JS offline bundle. Zero terminal commands needed.</td></tr>
+          <tr><td><strong>Optional Local LLM</strong></td><td>Ollama (<code>https://ollama.com</code>)</td><td>Only needed if you want local generative LLM rewriting in addition to the built-in offline Playbook Engine.</td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section id="install" class="card">
+      <h2>3. Installation Steps (Windows, macOS &amp; Linux)</h2>
+      <div class="tabs">
+        <button class="tab-btn active" onclick="showTab('win', this)">Windows 10 / 11</button>
+        <button class="tab-btn" onclick="showTab('mac', this)">macOS (Ventura – Sequoia)</button>
+        <button class="tab-btn" onclick="showTab('linux', this)">Linux (Ubuntu / Fedora / Debian)</button>
+      </div>
+
+      <div id="tab-win" class="tab-pane active">
+        <ol>
+          <li><strong>Extract the ZIP:</strong> Right-click <code>ProposalForge_AI_Offline.zip</code> &rarr; <strong>Extract All...</strong> into a permanent folder (e.g., <code>Documents\ProposalForge_AI_Offline</code>).</li>
+          <li><strong>Launch Studio:</strong> Double-click <code>Launch_ProposalForge_Windows.bat</code>. (If Windows SmartScreen appears on first run, click <em>More info &rarr; Run anyway</em>.)</li>
+          <li><strong>Optional Desktop Icon:</strong> Double-click <code>Create_Desktop_Shortcut_Windows.vbs</code> once to place a silent <strong>ProposalForge AI</strong> icon on your Desktop.</li>
+          <li><strong>Direct Fallback:</strong> You can also double-click <code>app\index.html</code> directly in File Explorer at any time.</li>
+        </ol>
+      </div>
+
+      <div id="tab-mac" class="tab-pane">
+        <ol>
+          <li><strong>Extract the ZIP:</strong> Double-click <code>ProposalForge_AI_Offline.zip</code> in Finder and move the extracted folder to <code>Documents</code> or <code>Applications</code>.</li>
+          <li><strong>Fastest Zero-Prompt Launch:</strong> Open <code>app/</code> and double-click <code>index.html</code> — launches instantly in your default browser with zero Gatekeeper prompts.</li>
+          <li><strong>Desktop App Window Launcher:</strong> Double-click <code>Launch_ProposalForge_Mac.command</code>. On macOS Sequoia (15+), if Gatekeeper blocks an unsigned script on first run: close the alert, open <strong>System Settings &rarr; Privacy &amp; Security</strong>, scroll to Security, and click <strong>Open Anyway</strong>.</li>
+        </ol>
+      </div>
+
+      <div id="tab-linux" class="tab-pane">
+        <ol>
+          <li><strong>Extract the ZIP:</strong> Right-click <code>ProposalForge_AI_Offline.zip</code> &rarr; <strong>Extract Here</strong> (e.g., into <code>~/ProposalForge_AI_Offline</code>).</li>
+          <li><strong>Launch Studio:</strong> Double-click <code>Launch_ProposalForge_Linux.sh</code> (ensure <em>Allow executing file as program</em> is checked in Properties) or double-click <code>app/index.html</code>.</li>
+          <li><strong>App Menu &amp; Desktop Icon:</strong> Run <code>Create_Desktop_Shortcut_Linux.sh</code> once to add ProposalForge AI to your Applications menu and Desktop.</li>
+        </ol>
+      </div>
+
+      <div class="callout">
+        <strong>Important Tip:</strong> Always extract the entire ZIP archive before launching. Running scripts from inside a compressed ZIP preview window prevents the browser from loading local files in <code>app/lib/</code>.
+      </div>
+    </section>
+
+    <section id="workflow" class="card">
+      <h2>4. How to Use ProposalForge AI (4-Quest Workflow)</h2>
+      <div class="grid-2">
+        <div class="step-box">
+          <h3><span class="step-num">1</span>Pursuit &amp; Global Variables</h3>
+          <p>Pick one of 7 pursuit archetypes (RFI, RFP, Bid Orals, Vendor Consolidation, New Logo, Net-New, or Upsell/Cross-Sell). Fill in Client Name, Organization, Opportunity Name, TCV, Target Savings, Region, and Presenter — every slide updates live. Click <strong>Load Sample Enterprise Deal</strong> to test immediately.</p>
+        </div>
+        <div class="step-box">
+          <h3><span class="step-num">2</span>Win Themes &amp; Pitfall Defuser</h3>
+          <p>Review or customize the 3 auto-mapped Win Themes (Client Priority + Differentiator + Quantified Proof = Outcome) and optionally add a 4th custom theme. Click <strong>Defuse #1 Pitfall</strong> to inject risk countermeasures into your Executive Summary (A3) and Risks (F2) slides.</p>
+        </div>
+        <div class="step-box">
+          <h3><span class="step-num">3</span>Consulting Visual Theme</h3>
+          <p>Choose between <strong>Executive Ivory (Light)</strong>, <strong>Consulting Slate (Medium)</strong>, or <strong>Boardroom Obsidian (Dark)</strong>. Select <em>Executive Visual</em> or <em>Consulting Structured</em> density and pick your preferred Firm Style Tone to guide the Copilot.</p>
+        </div>
+        <div class="step-box">
+          <h3><span class="step-num">4</span>7-Stage Slide Studio &amp; Export</h3>
+          <p><strong>Left Pane:</strong> Filter by Core Only, Core + Optional, or All 40 slides across 7 stages.<br/>
+          <strong>Center Pane:</strong> Click any title, subtitle, or bullet directly on the 16:9 slide to edit inline, toggle modular content chips, or attach Excel/CSV charts.<br/>
+          <strong>Right Pane:</strong> Use the AI Slide Copilot to sharpen titles, weave Win Themes, add proof KPIs, or inject custom notes with 1-click Undo.</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="data-engine" class="card">
+      <h2>5. Excel / CSV Upload &amp; Live Chart Engine</h2>
+      <ol>
+        <li>In Step 4, click the <strong>Excel / DB Data</strong> tab above the live slide canvas.</li>
+        <li>Click <strong>Upload Excel / CSV</strong> and select any local <code>.xlsx</code> or <code>.csv</code> file (a ready-to-test sample is provided at <code>docs/Sample_TCO_Data.csv</code>), OR click one of the <strong>5 built-in 1-Click Database Presets</strong>.</li>
+        <li>Edit headers or numbers directly inside the inline spreadsheet grid, or click <strong>+ Add Row</strong>.</li>
+        <li>Choose a Display Mode: <strong>Structured Table</strong>, <strong>Bar Chart</strong>, <strong>Grouped Comparison Bar</strong>, <strong>Line / Glide-Path</strong>, <strong>Doughnut Share</strong>, or <strong>Split View</strong>.</li>
+        <li>Click <strong>Apply Data to Slide</strong> — the visual renders immediately on the slide and automatically exports into your <code>.pptx</code> file.</li>
+      </ol>
+    </section>
+
+    <section id="offline-ai" class="card">
+      <h2>6. Slide Copilot Modes (Offline, Ollama, or Gemini API)</h2>
+      <p>Click the <strong>gear icon</strong> in the top-right corner of the AI Slide Copilot pane to configure how slide refinements work:</p>
+      <ul>
+        <li><strong>100% Offline Playbook Engine (Default):</strong> Instant, zero-latency consulting rewrites for Action Titles, Win-Theme weaving, KPI proof points, pitfall countermeasures, C-suite simplification, and custom metric extraction — no internet required.</li>
+        <li><strong>Local Ollama LLM (Optional, 100% Offline):</strong> Install Ollama locally, run <code>ollama pull llama3.1</code>, start Ollama with CORS enabled if opening via <code>file://</code> (<code>OLLAMA_ORIGINS=* ollama serve</code>), and select <em>Local Ollama LLM</em> in Settings.</li>
+        <li><strong>Optional Gemini API Key (Online):</strong> Enter your own personal Gemini API key (stored strictly in your local browser storage) if you want cloud LLM rewriting while online.</li>
+      </ul>
+    </section>
+
+    <section id="export-save" class="card">
+      <h2>7. Auto-Save, Portable Projects &amp; PPTX Export</h2>
+      <ul>
+        <li><strong>Automatic Draft Recovery:</strong> Every edit automatically saves to local browser storage, so closing and reopening the app restores your draft.</li>
+        <li><strong>Save / Open Project (<code>.json</code>):</strong> Click <strong>Save</strong> in the top bar to download a portable <code>.json</code> project snapshot you can version in Git, email to teammates, or reopen later via <strong>Open</strong>.</li>
+        <li><strong>Export PPTX:</strong> Click <strong>Export PPTX</strong> in the top-right bar to generate a native 16:9 Microsoft PowerPoint file containing all checked slides, KPI cards, native tables, and embedded chart PNGs.</li>
+      </ul>
+    </section>
+
+    <section id="faq" class="card">
+      <h2>8. Troubleshooting &amp; FAQ</h2>
+      <table>
+        <thead>
+          <tr><th>Question / Issue</th><th>Solution</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><strong>Browser blocks opening local launcher on Windows</strong></td><td>Right-click the <code>.zip</code> before extracting &rarr; Properties &rarr; check <em>Unblock</em> &rarr; OK, then extract. Or click <em>More info &rarr; Run anyway</em> on SmartScreen.</td></tr>
+          <tr><td><strong>macOS says <code>.command</code> cannot be opened</strong></td><td>Either double-click <code>app/index.html</code> directly, or approve once under <em>System Settings &rarr; Privacy &amp; Security &rarr; Open Anyway</em>.</td></tr>
+          <tr><td><strong>Excel file is older <code>.xls</code> binary format</strong></td><td>The offline parser natively reads modern <code>.xlsx</code> and <code>.csv</code> files. Save legacy <code>.xls</code> spreadsheets as <code>.xlsx</code> or <code>.csv</code> first.</td></tr>
+          <tr><td><strong>Want to reset all edits back to clean defaults</strong></td><td>Open Copilot Settings (gear icon) and click <strong>Reset Draft</strong>.</td></tr>
+        </tbody>
+      </table>
+    </section>
+  </main>
+
+  <footer>
+    ProposalForge AI — Free Open-Source Offline Edition (MIT License)
+  </footer>
+
+  <script>
+    function showTab(id, btn) {
+      document.querySelectorAll('.tab-pane').forEach(p => p.classList.remove('active'));
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      document.getElementById('tab-' + id).classList.add('active');
+      btn.classList.add('active');
+    }
+  </script>
+</body>
+</html>
